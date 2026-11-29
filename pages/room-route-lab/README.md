@@ -1,0 +1,176 @@
+# Room Route Lab
+
+A playable 10×10 room-building and route-editing prototype. Build rooms on path cells, then pull the golden route through them to turn a limited resource budget into the highest room score you can.
+
+English is the default language. An **EN / 中文** switch sits in the **Options** panel and translates the whole interface without resetting the map.
+
+![Initial board](screenshots/initial.png)
+
+## Quick Start
+
+Open [index.html](index.html) directly in Chrome or Edge. There is no build step, server, or dependency to install.
+
+```
+room-route-lab/
+├─ index.html              Page structure
+├─ styles.css              Layout and board visuals
+├─ game.js                 Pure rules: map, BFS, route, rooms, scoring
+├─ i18n.js                 English / Chinese copy
+├─ app.js                  UI and interactions
+├─ tests/core.test.js      Rules tests
+├─ tools/check-i18n.js     Translation key coverage check
+├─ tools/cdp-smoke.js      Headless Edge interaction test
+└─ screenshots/            Generated previews
+```
+
+## Rules
+
+### Map and initial route
+
+- 10×10 grid of path and blocked cells.
+- The **Outpost** is a fixed random cell in the left column; **HQ** is a fixed random cell in the right column.
+- Neither endpoint can be moved or used by a room.
+- Map generation carves a guaranteed corridor, so a connection from Outpost to HQ always exists.
+- The initial route is a shortest 4-directional BFS path. It never cuts diagonally, leaves the grid, or reuses a cell.
+
+### Rooms and resources
+
+- The right-hand room library shows the first `n` room types (`n = 1–9`).
+- Room shapes: 1×2, 1×3, 2×2, 2×2 L, 3×2 T, 3×2 S, 3×2 U, 3×3 cross, 1×4.
+- Every room type has its own colour. All copies of a type share that colour.
+- Drag a room into the board, or click a room then click the board.
+- `R` rotates and `F` flips before placing, or use the buttons on the card.
+- A room must fit entirely on path cells, cannot overlap another room, and cannot cover the Outpost or HQ.
+- Room count is unlimited, subject only to resources.
+- Click a built room to open its menu: Rotate, Flip, Move, Delete.
+- Rotate, flip, and move are free. Delete refunds the full build cost.
+- Built rooms can also be moved by dragging them; the menu's Move action provides click-to-place.
+
+Resource and scoring formulas (constants live at the top of [game.js](game.js)):
+
+```
+Starting resources = round(initial route cells, including Outpost and HQ, × x)
+
+Build cost       = room cells × 2
+Room score       = room cells × 10
+
+Current score    = sum of the scores of all rooms touched by the current route
+```
+
+- `x` is entered in Options, kept to two decimals, and defaults to **2.00**.
+- `n` defaults to **6**.
+- Changes to `x` / `n` apply on the next **Reset Round**, **New Random Map**, or **Apply Settings & Reset Round**.
+- Resources only change when building or deleting a room. A longer edited route does not grant more resources.
+
+### Route editing
+
+- Drag the golden route, or one of its turn nodes, to create a new waypoint.
+- On release, the system reconnects the Outpost, every waypoint, and HQ using shortest 4-directional legs.
+- Adding waypoints often makes the whole route longer than the initial shortest route, which is how you route through rooms.
+- The route never reuses a cell, passes through blocked cells, or leaves the board. Invalid edits revert.
+- Turn corners are shown as golden nodes. The Outpost and HQ cannot be dragged.
+- Score updates live while you edit.
+- A room scores only when the current route passes through at least one of its cells. Each room scores once per round; passing through one cell is enough to score the whole room.
+
+The editor is deliberately manual: the goal is to shape a higher-scoring route, not to press a button that solves it.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| `R` | Rotate selected / armed room |
+| `F` | Flip selected / armed room |
+| `M` | Enter / leave move mode |
+| `Delete` / `Backspace` | Delete selected room |
+| `Esc` | Cancel drag, move mode, armed room, or selection |
+| `1`–`9` | Arm the matching room-library type |
+
+## Language
+
+- English is the default. The switch is in **Options** (`EN / 中文`).
+- Switching languages preserves the current map, route, rooms, resources, and score.
+- Endpoint names stay **Outpost** and **HQ** in both languages.
+- The selected language is stored in `localStorage` (`roomRouteLang`).
+
+## Debug Panel
+
+The left rail shows, live:
+
+- Map seed
+- Active `x` / `n`
+- Initial and current route length
+- Route delta
+- Starting resources and spent resources
+- Rooms built / rooms hit / hit cells
+- Current score
+- Recent localized action log
+
+**Copy State** writes a complete JSON snapshot to the clipboard.
+
+The page also exposes a test API:
+
+```js
+window.__roomRoute.snapshot()
+window.__roomRoute.buildRoom("square", 3, 4, 0, false)
+window.__roomRoute.setAnchors([...])
+window.__roomRoute.rotateRoom(id)
+window.__roomRoute.deleteRoom(id)
+window.__roomRoute.setLanguage("zh")
+```
+
+## Tests
+
+Rules:
+
+```powershell
+node tests/core.test.js
+```
+
+Translation key coverage:
+
+```powershell
+node tools/check-i18n.js
+```
+
+Browser interaction test (Windows + Edge):
+
+```powershell
+node tools/cdp-smoke.js
+```
+
+The browser test uses headless Edge to exercise:
+
+- Default English UI and EN → 中文 → EN switching
+- Outpost / HQ labels
+- Dragging a room from the library
+- Click-to-arm then click-to-place
+- Dragging the route through a room
+- Opening the room inspector
+- Rotate, flip, move, and delete
+- Resource deduction and refunds
+- Applying `x` / `n`
+- New random map generation
+- 390 / 1024 / 1366 / 1440 px layouts
+
+It regenerates the images in `screenshots/`. `EDGE` and `APP_URL` in [tools/cdp-smoke.js](tools/cdp-smoke.js) are absolute paths for this workspace; adjust them if the folder moves.
+
+## Screenshots
+
+![Route edited through a room](screenshots/play.png)
+
+![Room menu](screenshots/inspector.png)
+
+![Chinese interface](screenshots/chinese.png)
+
+![How to Play](screenshots/help.png)
+
+## Implementation Notes and Limits
+
+- Starting resources count both endpoints and use `Math.round`. Change `initialResources()` in [game.js](game.js) if you want flooring instead.
+- Room cost and score are fixed at 2 resources and 10 points per cell. They are constants at the top of [game.js](game.js) for quick tuning.
+- The generator guarantees one route, but does not guarantee every path cell belongs to the same connected region. Rooms may be placed on isolated path cells and never be reachable by the route.
+- Rooms placed on the initial route score immediately, matching the rule that any room touched by the current route scores.
+- There is no undo, per-node route deletion, or save system. Reset Round restores the route and rooms; New Random Map rerolls the Outpost and HQ.
+- The room library count `n` selects the first `n` entries from a fixed nine-type catalogue. It does not limit copies of a type.
+- Desktop is the primary experience. On touch screens, use “click a room type → tap the board”; dragging from the room library is disabled on touch so the library can scroll. Mouse and pen dragging work normally.
+- No external fonts, images, or network requests are required.

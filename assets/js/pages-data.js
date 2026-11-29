@@ -17,6 +17,16 @@ window.SITE = {
       "button": true,
       "nav": true,
       "path": "pages/portfolio/index.html"
+    },
+    {
+      "slug": "room-route-lab",
+      "title": "Room Route Lab",
+      "navLabel": "Room Route Lab",
+      "description": "A playable 10×10 room-building and route-editing prototype.",
+      "order": 2,
+      "button": true,
+      "nav": true,
+      "path": "pages/room-route-lab/index.html"
     }
   ]
 };

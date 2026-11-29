@@ -1,0 +1,5 @@
+.edge-*
+*.tmpdir
+*.log
+.DS_Store
+Thumbs.db

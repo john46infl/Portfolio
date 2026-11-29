@@ -24,7 +24,7 @@ website/
     portfolio/               The portfolio + 2026 resume subpage
       index.html
       page.json
-    _starter/                Copy this to create a new page
+    _template/               Copy this to create a new page
       index.html
       page.json
     <your-page>/             Any folder with index.html becomes a page
@@ -39,6 +39,9 @@ website/
     img/                     Web-sized portfolio images
     files/                   Resume PDF
   site.json                  Name, role, email, ArtStation, resume path
+  docs/
+    PAGE-DROP-IN-GUIDE.zh-CN.pdf
+    PAGE-DROP-IN-GUIDE.zh-CN.docx
   build_pages.py             Scans pages/ and rebuilds pages-data.js
   watch_pages.py             Watches pages/ and rebuilds automatically
   build_gallery.py           Rebuilds portfolio image derivatives
@@ -50,7 +53,7 @@ website/
 
 **Short answer: yes — drag a folder into `pages/`, then run the page index once.**
 
-1. Copy `pages/_starter` to `pages/my-page` (or drag any folder with an
+1. Copy `pages/_template` to `pages/my-page` (or drag any folder with an
    `index.html` into `pages/`).
 2. Edit `pages/my-page/page.json`:
 
@@ -79,7 +82,7 @@ python build_pages.py
    - on `pages/index.html`.
 
 A folder without `page.json` still works; the folder name becomes the page title.
-Folders starting with `_` or `.` are ignored (`pages/_starter` is the template).
+Folders starting with `_` or `.` are ignored (`pages/_template` is the template).
 
 ### Make it automatic
 
@@ -94,6 +97,9 @@ and prints when it updates. Refresh the browser to see the new button/page.
 
 A browser cannot list local folders by itself, so the tiny build step is what turns a
 dropped folder into a navigation entry.
+
+完整中文指南（PDF / Word）：`docs/PAGE-DROP-IN-GUIDE.zh-CN.pdf`、
+`docs/PAGE-DROP-IN-GUIDE.zh-CN.docx`
 
 ### Hide a page from the home or nav
 
@@ -144,3 +150,4 @@ The published site itself has no dependencies.
 Upload the whole `website` folder to any static host (Netlify, Vercel, GitHub Pages,
 Cloudflare Pages). There is no build step for the published site; the generated
 `pages-data.js` and `gallery-data.js` are already included.
+

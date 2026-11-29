@@ -1,0 +1,8 @@
+{
+  "title": "New Page",
+  "navLabel": "New Page",
+  "description": "Replace this with a short description for the page index.",
+  "order": 99,
+  "button": true,
+  "nav": true
+}
