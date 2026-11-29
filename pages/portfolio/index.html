@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio — Zhao Liu</title>
+  <meta name="description" content="Selected environments, props, and material studies by Zhao Liu, plus the 2026 resume.">
+  <meta name="theme-color" content="#0b0d0e">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="Portfolio — Zhao Liu">
+  <meta property="og:description" content="Selected work and the 2026 resume.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="../../assets/img/og-image.jpg">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <script src="../../assets/js/pages-data.js" defer></script>
+  <script src="../../assets/js/layout.js" defer></script>
+  <script src="../../assets/js/gallery-data.js" defer></script>
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+<body id="top" data-page="portfolio" data-base="../../">
+  <a class="skip-link" href="#work">Skip to work</a>
+  <header class="site-header" data-site-header></header>
+
+  <main>
+    <section class="portfolio-hero">
+      <div class="portfolio-hero__main">
+        <p class="label"><span>2026</span> Portfolio</p>
+        <h1>3D Environment<br><em>Artist.</em></h1>
+        <p class="portfolio-hero__intro">Environments, props, and materials for VR and games. Toronto.</p>
+        <div class="portfolio-hero__actions">
+          <a class="button" href="../../assets/files/2026-JohnLiu_Resume.pdf" target="_blank" rel="noreferrer">Download resume 2026 <span aria-hidden="true">↗</span></a>
+          <a class="button button--ghost" href="mailto:zhaojohnliu@gmail.com">Email</a>
+        </div>
+      </div>
+      <div class="portfolio-hero__stats" aria-label="Career highlights">
+        <div><strong>10+</strong><span>years in games</span></div>
+        <div><strong>7.5</strong><span>at Little Guy Games</span></div>
+        <div><strong>2</strong><span>shipped titles</span></div>
+      </div>
+    </section>
+
+    <section class="section portfolio-work" id="work">
+      <div class="portfolio-section-head">
+        <p class="label"><span>01</span> Selected work</p>
+        <span class="portfolio-section-head__meta" id="work-meta">7 projects · 24 images</span>
+      </div>
+
+      <div class="filters" id="filters" aria-label="Filter projects"></div>
+      <div class="work-grid" id="work-grid"></div>
+      <noscript><p class="no-script">This gallery needs JavaScript to open the project viewer.</p></noscript>
+    </section>
+
+    <section class="section resume-2026" id="resume">
+      <div class="resume-2026__head">
+        <div>
+          <p class="label"><span>02</span> Resume 2026</p>
+          <h2>Experience, credits,<br><em>skills.</em></h2>
+        </div>
+        <a class="button" href="../../assets/files/2026-JohnLiu_Resume.pdf" target="_blank" rel="noreferrer">Download PDF <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="resume-grid">
+        <div class="resume-col">
+          <h3>Experience</h3>
+          <div class="resume-role">
+            <strong>Moon Stray Games</strong>
+            <span>Co-Founder &amp; Lead Technical Artist · 2025–Present</span>
+          </div>
+          <div class="resume-role">
+            <strong>Little Guy Games</strong>
+            <span>3D Artist · 2018–2025</span>
+          </div>
+          <div class="resume-role">
+            <strong>Changyou.com</strong>
+            <span>Environment Artist · 2012–2014</span>
+          </div>
+        </div>
+
+        <div class="resume-col">
+          <h3>Selected credits</h3>
+          <ul class="resume-list">
+            <li>Teenage Mutant Ninja Turtles: Empire City — Prototype</li>
+            <li>MLB Home Run Derby VR</li>
+            <li>Wings of Icaria</li>
+            <li>Dungeon Company <span>(in development)</span></li>
+          </ul>
+        </div>
+
+        <div class="resume-col">
+          <h3>Skills</h3>
+          <p>Environment art, props, materials &amp; shaders, Unity, Unreal Engine, lighting, real-time optimization, VR.</p>
+          <h3>Education</h3>
+          <p>Sheridan College — Game Level Design<br>Centennial College — Game Art and Design<br>Jilin Animation Institute — Bachelor of Digital Media Art</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio-contact">
+      <p class="label"><span>03</span> Contact</p>
+      <div class="portfolio-contact__row">
+        <a class="contact__email" href="mailto:zhaojohnliu@gmail.com">zhaojohnliu@gmail.com <span aria-hidden="true">↗</span></a>
+        <div class="contact__links">
+          <a href="https://john_46.artstation.com" target="_blank" rel="noreferrer">ArtStation <span aria-hidden="true">↗</span></a>
+          <a href="../../assets/files/2026-JohnLiu_Resume.pdf" target="_blank" rel="noreferrer">Resume <span aria-hidden="true">↗</span></a>
+          <a href="../../index.html">Home <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="project-modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal__head">
+        <div>
+          <p class="label" id="modal-kicker">Project</p>
+          <h2 id="modal-title"></h2>
+          <p class="modal__meta" id="modal-meta"></p>
+        </div>
+        <button class="modal__close" data-close aria-label="Close project viewer">Close <span aria-hidden="true">×</span></button>
+      </header>
+
+      <div class="modal__body">
+        <div class="modal__stage">
+          <button class="modal__arrow modal__arrow--prev" data-prev-image aria-label="Previous image">←</button>
+          <figure>
+            <img id="modal-image" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+            <figcaption id="modal-caption"></figcaption>
+          </figure>
+          <button class="modal__arrow modal__arrow--next" data-next-image aria-label="Next image">→</button>
+        </div>
+
+        <aside class="modal__side">
+          <p id="modal-description"></p>
+          <div class="modal__tags" id="modal-tags"></div>
+          <div class="modal__thumbs" id="modal-thumbs" aria-label="Project images"></div>
+          <div class="modal__nav">
+            <button id="modal-prev-project">← Previous project</button>
+            <button id="modal-next-project">Next project →</button>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="modal__foot">
+        <span id="modal-count">01 / 04</span>
+        <span>Use ← → to browse · Esc to close</span>
+      </footer>
+    </div>
+  </div>
+
+  <footer class="site-footer" data-site-footer></footer>
+</body>
+</html>

@@ -1,0 +1,210 @@
+{
+  "site": {
+    "name": "Zhao Liu",
+    "role": "3D Environment Artist",
+    "location": "Toronto, Canada",
+    "email": "zhaojohnliu@gmail.com",
+    "artstation": "https://john_46.artstation.com",
+    "resume": "../../2026-JohnLiu_Resume.pdf"
+  },
+  "hero": {
+    "src": "../WOI/screen_3200x1800_2025-07-03_19-09-53.png",
+    "alt": "A luminous triangular portal rising over a stylized purple landscape"
+  },
+  "portrait": {
+    "src": "../../MoonStrayGames/Me-2026.jpg",
+    "alt": "Portrait of Zhao Liu"
+  },
+  "projects": [
+    {
+      "slug": "wings-of-icaria",
+      "title": "Wings of Icaria",
+      "subtitle": "Sky-worlds and impossible gates",
+      "meta": "Little Guy Games · 2025",
+      "tags": ["Environment", "VR"],
+      "description": "Floating islands, impossible gates, and saturated skies. Environment and prop art from blockout through final in-engine polish.",
+      "images": [
+        {
+          "src": "../WOI/screen_3156x1776_2025-03-10_18-30-22.png",
+          "alt": "A floating sky city with a bright orange creature in the foreground",
+          "caption": "Sky market"
+        },
+        {
+          "src": "../WOI/screen_3200x1800_2025-07-03_19-09-53.png",
+          "alt": "A glowing triangular portal surrounded by concentric rings in a purple void",
+          "caption": "The portal"
+        },
+        {
+          "src": "../WOI/screen_3200x1800_2025-07-03_19-14-19.png",
+          "alt": "A luminous portal seen from a dark purple cavern",
+          "caption": "Ember cavern"
+        },
+        {
+          "src": "../WOI/screen_3200x1800_2025-07-03_19-20-08.png",
+          "alt": "A portal on a floating desert island under a warm sky",
+          "caption": "Dune gate"
+        }
+      ]
+    },
+    {
+      "slug": "home-run-derby-vr",
+      "title": "MLB Home Run Derby VR",
+      "subtitle": "Ballparks built for the headset",
+      "meta": "Little Guy Games · VR",
+      "tags": ["Environment", "VR"],
+      "description": "Ballpark-scale VR environments, clubhouse interiors, and a memorabilia-filled lobby. Modular set dressing, materials, and real-time optimization.",
+      "images": [
+        {
+          "src": "../HRDVR/LobbyBalcony.png",
+          "alt": "A stadium view from a VIP balcony in MLB Home Run Derby VR",
+          "caption": "Ballpark balcony"
+        },
+        {
+          "src": "../HRDVR/V2 Lobby UI.png",
+          "alt": "A Dodgers-themed clubhouse interior with lockers and lighting",
+          "caption": "Clubhouse"
+        },
+        {
+          "src": "../HRDVR/HOU newmesh Field.png",
+          "alt": "A baseball stadium field with a home run target overlay",
+          "caption": "Field build"
+        },
+        {
+          "src": "../HRDVR/LobbyMain.png",
+          "alt": "A circular museum lobby with displays and a blue floor",
+          "caption": "Trophy room"
+        }
+      ]
+    },
+    {
+      "slug": "superracer",
+      "title": "SuperRacer",
+      "subtitle": "Speed, scale, and readable silhouettes",
+      "meta": "Environment study · 2025",
+      "tags": ["Environment"],
+      "description": "A real-time environment suite exploring speed, scale, and readable silhouettes across desert, forest, snow, and garage biomes.",
+      "images": [
+        {
+          "src": "../SuperRacer/john-liu-screen-3200x1800-2025-07-03-19-44-11.jpg",
+          "alt": "A red rock canyon road with a natural stone arch",
+          "caption": "Canyon run"
+        },
+        {
+          "src": "../SuperRacer/john-liu-screen-3200x1800-2025-07-03-20-08-44.jpg",
+          "alt": "A forest road with a waterfall and teal light strips",
+          "caption": "Forest pass"
+        },
+        {
+          "src": "../SuperRacer/john-liu-screen-3200x1800-2025-07-04-01-31-17.jpg",
+          "alt": "A vehicle on a circular platform inside a garage",
+          "caption": "Garage"
+        },
+        {
+          "src": "../SuperRacer/john-liu-screen-5536x3112-2021-01-22-15-08-24.jpg",
+          "alt": "A snow-covered mountain road lined with pine trees",
+          "caption": "Snowline"
+        }
+      ]
+    },
+    {
+      "slug": "dark-alley",
+      "title": "Dark Alley",
+      "subtitle": "Neon, rain, and wet surfaces",
+      "meta": "Unreal Engine study · 2019",
+      "tags": ["Environment"],
+      "description": "A rain-slicked cyberpunk alley built in Unreal Engine, focused on layered neon, wet materials, and moody practical lighting.",
+      "images": [
+        {
+          "src": "../DarkAlley/john-liu-highresscreenshot00034.jpg",
+          "alt": "A neon-lit cyberpunk alley with wet pavement",
+          "caption": "Neon alley"
+        },
+        {
+          "src": "../DarkAlley/john-liu-highresscreenshot00042.jpg",
+          "alt": "A second view of the neon alley with overhead signs",
+          "caption": "Rain and signage"
+        },
+        {
+          "src": "../DarkAlley/john-liu-008.jpg",
+          "alt": "A street-level view of a dark alley with red signs",
+          "caption": "Street level"
+        }
+      ]
+    },
+    {
+      "slug": "lucid-dream",
+      "title": "Lucid Dream",
+      "subtitle": "A quiet, off-kilter night world",
+      "meta": "Stylized environment study",
+      "tags": ["Environment"],
+      "description": "A surreal night world of soft silhouettes, bioluminescent props, and a quiet, slightly off-kilter mood.",
+      "images": [
+        {
+          "src": "../LucidDream/john-liu-screenshot-crab.jpg",
+          "alt": "A blue night environment with a crab-like creature",
+          "caption": "The crab"
+        },
+        {
+          "src": "../LucidDream/john-liu-screenshot-girlwalk.jpg",
+          "alt": "A small character walking through a blue dream landscape",
+          "caption": "Night walk"
+        },
+        {
+          "src": "../LucidDream/john-liu-screenshot-jellyfish.jpg",
+          "alt": "A tall jellyfish-like figure in a blue night scene",
+          "caption": "Jellyfish drift"
+        }
+      ]
+    },
+    {
+      "slug": "furlastic-duo",
+      "title": "Furlastic Duo",
+      "subtitle": "Industrial interiors with a playful edge",
+      "meta": "Game environment study",
+      "tags": ["Environment", "Props"],
+      "description": "Modular industrial interiors, rails, and props for a stylized game project.",
+      "images": [
+        {
+          "src": "../FurlasticDuo/john-liu-screenshots-barking.jpg",
+          "alt": "An industrial game environment with blue metal structures",
+          "caption": "Factory floor"
+        },
+        {
+          "src": "../FurlasticDuo/john-liu-screenshots-elevator.jpg",
+          "alt": "A small vehicle inside an industrial elevator",
+          "caption": "Elevator shaft"
+        },
+        {
+          "src": "../FurlasticDuo/john-liu-screenshots-walking.jpg",
+          "alt": "A character walking through a blue industrial walkway",
+          "caption": "Walkway"
+        }
+      ]
+    },
+    {
+      "slug": "tang-roof-tile",
+      "title": "Tang Roof Tile",
+      "subtitle": "A procedural material study",
+      "meta": "Material study · 2026",
+      "tags": ["Materials"],
+      "description": "A Substance Designer study in weathered ceramic: layered grime, chipped edges, and hand-authored color variation.",
+      "images": [
+        {
+          "src": "../SubstanceDesigner/RoofTile-Tang_Graph.png",
+          "alt": "A Substance Designer node graph for the roof tile material",
+          "caption": "Substance graph"
+        },
+        {
+          "src": "../SubstanceDesigner/RoofTile-Tang_details.png",
+          "alt": "A close-up of a weathered blue ceramic roof tile",
+          "caption": "Weathered ceramic"
+        },
+        {
+          "src": "../SubstanceDesigner/RoofTile-Tang_Overview.png",
+          "alt": "A wider material overview of the blue roof tiles",
+          "caption": "Material overview"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Portfolio",
+  "navLabel": "Portfolio",
+  "description": "Selected work + the 2026 resume.",
+  "order": 1,
+  "button": true,
+  "nav": true
+}
