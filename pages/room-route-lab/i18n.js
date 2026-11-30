@@ -28,10 +28,11 @@
       "options.languageAria": "Language selection",
       "options.xHint": "resource multiplier",
       "options.nHint": "room types",
+      "options.size": "Board size",
       "options.note":
-        "Starting resources = initial route cells × x, rounded. Changes apply on the next reset / new map.",
+        "Starting resources = initial route cells × x, rounded. Changes to x, n or board size apply on the next reset / new map.",
       "options.noteDirty":
-        "Pending: x {x} · n {n}. Click Reset Round or New Random Map to apply.",
+        "Pending: x {x} · n {n} · board {size} × {size}. Click Reset Round or New Random Map to apply.",
       "options.apply": "Apply Settings & Reset Round",
 
       "stage.title": "Route Workshop",
@@ -40,6 +41,7 @@
       "hud.resourcesSub": "Remaining / Initial",
 
       "debug.seed": "Map seed",
+      "debug.size": "Board size",
       "debug.config": "x / n",
       "debug.initialRoute": "Initial route",
       "debug.currentRoute": "Current route",
@@ -56,7 +58,7 @@
       "debug.copy": "Copy State",
       "debug.help": "How to Play",
 
-      "board.aria": "10 by 10 room-route board",
+      "board.aria": "Room-route board, {size} by {size}",
       "legend.path": "Path",
       "legend.blocked": "Blocked",
       "legend.route": "Route",
@@ -208,7 +210,7 @@
       "modal.done": "Start Testing",
       "help.map.title": "Map & initial route",
       "help.map.body":
-        "A 10×10 grid of path and blocked cells. The <strong>Outpost</strong> is fixed in the left column; <strong>HQ</strong> is fixed in the right column. Neither can be moved, and neither can hold rooms. At the start, the system generates a shortest 4-directional route between them. The route never cuts diagonally, leaves the grid, or reuses a cell. Any path island disconnected from the Outpost is converted into a blocked cell.",
+        "A square grid from 4×4 to 12×12, made of path and blocked cells. The <strong>Outpost</strong> is fixed in the left column; <strong>HQ</strong> is fixed in the right column. Neither can be moved, and neither can hold rooms. At the start, the system generates a shortest 4-directional route between them. The route never cuts diagonally, leaves the grid, or reuses a cell. Any path island disconnected from the Outpost is converted into a blocked cell.",
       "help.rooms.title": "Building rooms",
       "help.rooms.body1":
         "Drag a room from the right into the board, or click a room and then click the board. Every part of a room must sit on path cells, and rooms cannot overlap. The number of room types in the library is controlled by n (1–9). Press R to rotate or F to flip before placing.",
@@ -260,10 +262,11 @@
       "options.languageAria": "语言选择",
       "options.xHint": "资源倍率",
       "options.nHint": "房间种类",
+      "options.size": "地图大小",
       "options.note":
-        "初始资源 = 初始路线格数 × x，四舍五入。修改后会在下一次重置 / 新地图时生效。",
+        "初始资源 = 初始路线格数 × x，四舍五入。x、n 或地图大小的修改会在下一次重置 / 新地图时生效。",
       "options.noteDirty":
-        "待应用：x {x} · n {n}。点击重置本局或随机生成地图生效。",
+        "待应用：x {x} · n {n} · 地图 {size} × {size}。点击重置本局或随机生成地图生效。",
       "options.apply": "应用参数并重置本局",
 
       "stage.title": "编线工坊",
@@ -272,6 +275,7 @@
       "hud.resourcesSub": "剩余 / 初始",
 
       "debug.seed": "地图种子",
+      "debug.size": "地图大小",
       "debug.config": "x / n",
       "debug.initialRoute": "初始路线",
       "debug.currentRoute": "当前路线",
@@ -288,7 +292,7 @@
       "debug.copy": "复制状态",
       "debug.help": "玩法说明",
 
-      "board.aria": "10 乘 10 房间路线棋盘",
+      "board.aria": "房间路线棋盘，{size} 乘 {size}",
       "legend.path": "通路",
       "legend.blocked": "障碍",
       "legend.route": "路线",
@@ -434,7 +438,7 @@
       "modal.done": "开始实验",
       "help.map.title": "地图与初始路线",
       "help.map.body":
-        "10×10 棋盘由通路与障碍组成。<strong>Outpost</strong> 固定在最左列，<strong>HQ</strong> 固定在最右列；生成后不可移动，也不能建造房间。系统会自动生成一条四方向连接 Outpost 与 HQ 的最短路线；路线不会斜走、不会出界、不会重复经过同一格。任何与 Outpost 不连通的通路小岛都会自动转为障碍。",
+        "4×4 到 12×12 的方形棋盘，由通路与障碍组成。<strong>Outpost</strong> 固定在最左列，<strong>HQ</strong> 固定在最右列；生成后不可移动，也不能建造房间。系统会自动生成一条四方向连接 Outpost 与 HQ 的最短路线；路线不会斜走、不会出界、不会重复经过同一格。任何与 Outpost 不连通的通路小岛都会自动转为障碍。",
       "help.rooms.title": "建造房间",
       "help.rooms.body1":
         "从右侧房间库拖入棋盘，或单击选中后点击棋盘。房间所有格必须完整落在通路格上，且不能与其它房间重叠。房间库种类数由 n 控制，n 为 1–9 的整数。拖动前可按 R 旋转、F 翻转。",

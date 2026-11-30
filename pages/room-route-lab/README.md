@@ -1,6 +1,6 @@
 # Room Route Lab
 
-A playable 10×10 room-building and route-editing prototype. Build rooms on path cells, then pull the golden route through them to turn a limited resource budget into the highest room score you can.
+A playable room-building and route-editing prototype with a configurable square board from **4×4 to 12×12** (10×10 by default). Build rooms on path cells, then pull the golden route through them to turn a limited resource budget into the highest room score you can.
 
 English is the default language. An **EN / 中文** switch sits in the **Options** panel and translates the whole interface without resetting the map.
 
@@ -29,7 +29,9 @@ room-route-lab/
 
 ### Map and initial route
 
-- 10×10 grid of path and blocked cells.
+- Square boards from 4×4 through 12×12; the default is 10×10.
+- The **Board size** slider in Options applies on the next reset or new map.
+- A size change always generates a fresh map; keeping the same map is only possible while the size is unchanged.
 - The **Outpost** is a fixed random cell in the left column; **HQ** is a fixed random cell in the right column.
 - Neither endpoint can be moved or used by a room.
 - Map generation carves a guaranteed corridor, so a connection from Outpost to HQ always exists.
@@ -63,7 +65,8 @@ Current score    = sum of the scores of all rooms touched by the current route
 
 - `x` is entered in Options, kept to two decimals, and defaults to **2.00**.
 - `n` defaults to **6**.
-- Changes to `x` / `n` apply on the next **Reset Round**, **New Random Map**, or **Apply Settings & Reset Round**.
+- **Board size** defaults to **10×10** and ranges from **4×4** to **12×12**.
+- Changes to `x`, `n`, or board size apply on the next **Reset Round**, **New Random Map**, or **Apply Settings & Reset Round**.
 - Resources only change when building or deleting a room. A longer edited route does not grant more resources.
 
 ### Route editing
@@ -101,6 +104,7 @@ The editor is deliberately manual: the goal is to shape a higher-scoring route, 
 The left rail shows, live:
 
 - Map seed
+- Active board size
 - Active `x` / `n`
 - Initial and current route length
 - Route delta
@@ -147,6 +151,7 @@ The browser test uses headless Edge to exercise:
 - Default English UI and EN → 中文 → EN switching
 - Outpost / HQ labels
 - No disconnected path islands
+- Board sizes 4×4, 10×10, and 12×12 through the Options slider
 - Dragging a room from the library
 - Click-to-arm then click-to-place
 - Dragging the route through a room
@@ -160,9 +165,13 @@ The browser test uses headless Edge to exercise:
 
 It regenerates the images in `screenshots/`. `EDGE` and `APP_URL` in [tools/cdp-smoke.js](tools/cdp-smoke.js) are absolute paths for this workspace; adjust them if the folder moves.
 
-Current coverage: 13 rules tests and 81 browser assertions.
+Current coverage: 16 rules tests and 98 browser assertions.
 
 ## Screenshots
+
+![4x4 board](screenshots/size-4.png)
+
+![12x12 board](screenshots/size-12.png)
 
 ![Route edited through a room](screenshots/play.png)
 
@@ -177,6 +186,7 @@ Current coverage: 13 rules tests and 81 browser assertions.
 ## Implementation Notes and Limits
 
 - Starting resources count both endpoints and use `Math.round`. Change `initialResources()` in [game.js](game.js) if you want flooring instead.
+- Board size is clamped to 4–12 in both the UI and the rules layer (`MIN_SIZE` / `MAX_SIZE`).
 - Room cost and score are fixed at 2 resources and 10 points per cell. They are constants at the top of [game.js](game.js) for quick tuning.
 - The generator removes path cells that are disconnected from the Outpost before returning a map. Every remaining path cell is reachable from the Outpost, although dead-end branches still cannot be used as a through-route without repeating a cell.
 - Rooms placed on the initial route score immediately, matching the rule that any room touched by the current route scores.

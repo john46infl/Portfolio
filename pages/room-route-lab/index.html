@@ -62,7 +62,17 @@
               <input id="nInput" type="number" min="1" max="9" step="1" inputmode="numeric" />
             </label>
           </div>
-          <p class="field-note" id="settingsNote" data-i18n="options.note">Starting resources = initial route cells × x, rounded. Changes apply on the next reset / new map.</p>
+
+          <div class="size-control">
+            <div class="size-head">
+              <label for="sizeInput" data-i18n="options.size">Board size</label>
+              <output id="sizeValue" aria-live="polite">10 × 10</output>
+            </div>
+            <input class="size-range" id="sizeInput" type="range" min="4" max="12" step="1" value="10" />
+            <div class="size-scale"><span>4 × 4</span><span>12 × 12</span></div>
+          </div>
+
+          <p class="field-note" id="settingsNote" data-i18n="options.note">Starting resources = initial route cells × x, rounded. Changes to x, n or board size apply on the next reset / new map.</p>
           <button class="text-btn" id="applySettingsBtn" type="button" data-i18n="options.apply">Apply Settings &amp; Reset Round</button>
         </section>
 
@@ -73,6 +83,7 @@
           </div>
           <dl class="debug-grid">
             <div><dt data-i18n="debug.seed">Map seed</dt><dd id="debugSeed">—</dd></div>
+            <div><dt data-i18n="debug.size">Board size</dt><dd id="debugSize">10 × 10</dd></div>
             <div><dt data-i18n="debug.config">x / n</dt><dd id="debugConfig">—</dd></div>
             <div><dt data-i18n="debug.initialRoute">Initial route</dt><dd><span id="debugInitialLen">0</span> <span data-i18n="unit.cells">cells</span></dd></div>
             <div><dt data-i18n="debug.currentRoute">Current route</dt><dd><span id="debugRouteLen">0</span> <span data-i18n="unit.cells">cells</span></dd></div>
@@ -96,7 +107,7 @@
       <main class="stage">
         <header class="stage-head">
           <div class="stage-title">
-            <span class="eyebrow">LIVE BLUEPRINT / 10 × 10</span>
+            <span class="eyebrow">LIVE BLUEPRINT / <span id="stageSize">10 × 10</span></span>
             <h2><span data-i18n="stage.title">Route Workshop</span> <span class="map-tag" id="mapTag">#0000</span></h2>
           </div>
           <div class="hud" aria-live="polite">
@@ -114,7 +125,7 @@
 
         <div class="board-frame">
           <div class="board-wrap">
-            <div class="board" id="board" aria-label="10 by 10 room-route board" data-i18n-aria-label="board.aria">
+            <div class="board" id="board" aria-label="Room-route board">
               <div class="cell-layer" id="cellLayer"></div>
               <div class="room-layer" id="roomLayer"></div>
               <svg class="route-svg" id="routeSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -196,7 +207,7 @@
         <div class="modal-body">
           <section>
             <h3><span>01</span><span data-i18n="help.map.title">Map &amp; initial route</span></h3>
-            <p data-i18n-html="help.map.body">A 10×10 grid of path and blocked cells. The <strong>Outpost</strong> is fixed in the left column; <strong>HQ</strong> is fixed in the right column. Neither can be moved, and neither can hold rooms. At the start, the system generates a shortest 4-directional route between them. The route never cuts diagonally, leaves the grid, or reuses a cell. Any path island disconnected from the Outpost is converted into a blocked cell.</p>
+            <p data-i18n-html="help.map.body">A square grid from 4×4 to 12×12, made of path and blocked cells. The <strong>Outpost</strong> is fixed in the left column; <strong>HQ</strong> is fixed in the right column. Neither can be moved, and neither can hold rooms. At the start, the system generates a shortest 4-directional route between them. The route never cuts diagonally, leaves the grid, or reuses a cell. Any path island disconnected from the Outpost is converted into a blocked cell.</p>
           </section>
           <section>
             <h3><span>02</span><span data-i18n="help.rooms.title">Building rooms</span></h3>

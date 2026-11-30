@@ -10,7 +10,6 @@
     return;
   }
 
-  const SIZE = Core.SIZE;
   const $ = (id) => document.getElementById(id);
 
   const dom = {
@@ -33,9 +32,12 @@
     applySettingsBtn: $("applySettingsBtn"),
     xInput: $("xInput"),
     nInput: $("nInput"),
+    sizeInput: $("sizeInput"),
+    sizeValue: $("sizeValue"),
     languageSwitch: $("languageSwitch"),
     settingsNote: $("settingsNote"),
     mapTag: $("mapTag"),
+    stageSize: $("stageSize"),
     scoreValue: $("scoreValue"),
     scoreStat: $("scoreStat"),
     resourceValue: $("resourceValue"),
@@ -46,6 +48,7 @@
     tray: $("tray"),
     trayCount: $("trayCount"),
     debugSeed: $("debugSeed"),
+    debugSize: $("debugSize"),
     debugConfig: $("debugConfig"),
     debugInitialLen: $("debugInitialLen"),
     debugRouteLen: $("debugRouteLen"),
@@ -69,7 +72,7 @@
 
   const state = {
     language: I18n.getInitialLanguage(),
-    config: { x: 2, n: 6 },
+    config: { x: 2, n: 6, size: 10 },
     map: null,
     rooms: [],
     nextRoomId: 1,
@@ -108,6 +111,10 @@
 
   function t(key, params) {
     return I18n.t(state.language, key, params);
+  }
+
+  function boardSize() {
+    return state.map ? state.map.size : state.config.size;
   }
 
   function typeName(type) {
@@ -285,20 +292,33 @@
     if (!Number.isFinite(n)) n = state.config.n;
     n = clamp(n, 1, 9);
 
-    return { x, n };
+    let size = Number.parseInt(dom.sizeInput.value, 10);
+    if (!Number.isFinite(size)) size = state.config.size;
+    size = clamp(size, Core.MIN_SIZE, Core.MAX_SIZE);
+
+    return { x, n, size };
   }
 
   function syncInputValues(settings) {
     dom.xInput.value = settings.x.toFixed(2);
     dom.nInput.value = String(settings.n);
+    dom.sizeInput.value = String(settings.size);
+    dom.sizeValue.textContent = `${settings.size} × ${settings.size}`;
   }
 
   function refreshSettingsNote() {
     const pending = readSettings();
-    const dirty = pending.x !== state.config.x || pending.n !== state.config.n;
+    const dirty =
+      pending.x !== state.config.x ||
+      pending.n !== state.config.n ||
+      pending.size !== state.config.size;
     dom.settingsNote.classList.toggle("is-dirty", dirty);
     dom.settingsNote.textContent = dirty
-      ? t("options.noteDirty", { x: pending.x.toFixed(2), n: pending.n })
+      ? t("options.noteDirty", {
+          x: pending.x.toFixed(2),
+          n: pending.n,
+          size: pending.size,
+        })
       : t("options.note");
   }
 
@@ -344,9 +364,9 @@
     state.flashRoomId = null;
     state.scoreReady = false;
 
-    if (opts.newMap || !state.map) {
+    if (opts.newMap || !state.map || state.map.size !== settings.size) {
       const seed = Core.randomSeed();
-      state.map = Core.generateMap({ seed });
+      state.map = Core.generateMap({ seed, size: settings.size });
       buildCellLayer();
     }
 
@@ -410,10 +430,14 @@
   function buildCellLayer() {
     cellElements.clear();
     dom.cellLayer.replaceChildren();
+    const size = state.map.size;
+    dom.cellLayer.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+    dom.cellLayer.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+    dom.board.dataset.size = String(size);
     const fragment = document.createDocumentFragment();
 
-    for (let y = 0; y < SIZE; y += 1) {
-      for (let x = 0; x < SIZE; x += 1) {
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
         const cell = document.createElement("div");
         const open = state.map.cells[y][x];
         cell.className = `cell ${open ? "path" : "obstacle"}`;
@@ -440,7 +464,7 @@
         }
 
         fragment.appendChild(cell);
-        cellElements.set(Core.keyOf(x, y), cell);
+        cellElements.set(Core.keyOf(x, y, size), cell);
       }
     }
 
@@ -478,6 +502,7 @@
 
   function renderRooms() {
     dom.roomLayer.replaceChildren();
+    const size = state.map.size;
     const fragment = document.createDocumentFragment();
 
     for (const room of state.rooms) {
@@ -499,10 +524,10 @@
       if (isOrigin) group.classList.add("is-origin");
       if (state.flashRoomId === room.id) group.classList.add("just-built");
       group.dataset.roomId = String(room.id);
-      group.style.left = `${(room.x / SIZE) * 100}%`;
-      group.style.top = `${(room.y / SIZE) * 100}%`;
-      group.style.width = `${(bbox.width / SIZE) * 100}%`;
-      group.style.height = `${(bbox.height / SIZE) * 100}%`;
+      group.style.left = `${(room.x / size) * 100}%`;
+      group.style.top = `${(room.y / size) * 100}%`;
+      group.style.width = `${(bbox.width / size) * 100}%`;
+      group.style.height = `${(bbox.height / size) * 100}%`;
       setRoomColor(group, type.color);
       group.title = t("tray.cardTitle", {
         name: typeName(type),
@@ -555,11 +580,12 @@
     dom.roomLayer.appendChild(fragment);
   }
 
-  function pathToSvg(path) {
+  function pathToSvg(path, size) {
+    const unit = 1000 / size;
     return path
       .map((cell, index) => {
-        const x = (cell.x + 0.5) * 100;
-        const y = (cell.y + 0.5) * 100;
+        const x = (cell.x + 0.5) * unit;
+        const y = (cell.y + 0.5) * unit;
         return `${index === 0 ? "M" : "L"} ${x} ${y}`;
       })
       .join(" ");
@@ -571,14 +597,16 @@
       return;
     }
 
-    const d = pathToSvg(state.route.path);
+    const size = state.map.size;
+    const unit = 1000 / size;
+    const d = pathToSvg(state.route.path, size);
     const corners = state.route.corners;
 
     const turnNodes = corners
       .map(
         (corner) =>
-          `<circle class="turn-node" cx="${(corner.x + 0.5) * 100}" cy="${
-            (corner.y + 0.5) * 100
+          `<circle class="turn-node" cx="${(corner.x + 0.5) * unit}" cy="${
+            (corner.y + 0.5) * unit
           }" r="10"></circle>`,
       )
       .join("");
@@ -602,9 +630,10 @@
   function markRouteCells() {
     for (const element of cellElements.values()) element.classList.remove("on-route");
     if (!state.route) return;
+    const size = state.map.size;
     for (const cell of state.route.path) {
       if (Core.sameCell(cell, state.map.start) || Core.sameCell(cell, state.map.end)) continue;
-      const element = cellElements.get(Core.keyOf(cell.x, cell.y));
+      const element = cellElements.get(Core.keyOf(cell.x, cell.y, size));
       if (element) element.classList.add("on-route");
     }
   }
@@ -612,6 +641,7 @@
   function renderEndpointTags() {
     dom.endpointLayer.replaceChildren();
     if (!state.map) return;
+    const size = state.map.size;
 
     const entries = [
       { cell: state.map.start, kind: "start", label: t("start.name"), title: t("start.title") },
@@ -621,10 +651,10 @@
     for (const entry of entries) {
       const tag = document.createElement("div");
       tag.className = `endpoint-tag ${entry.kind}`;
-      tag.style.left = `${(entry.cell.x / SIZE) * 100}%`;
-      tag.style.top = `${(entry.cell.y / SIZE) * 100}%`;
-      tag.style.width = `${100 / SIZE}%`;
-      tag.style.height = `${100 / SIZE}%`;
+      tag.style.left = `${(entry.cell.x / size) * 100}%`;
+      tag.style.top = `${(entry.cell.y / size) * 100}%`;
+      tag.style.width = `${100 / size}%`;
+      tag.style.height = `${100 / size}%`;
       tag.title = entry.title;
       const span = document.createElement("span");
       span.textContent = entry.label;
@@ -750,6 +780,10 @@
     dom.debugInitialRes.textContent = String(state.initialResources);
     dom.debugSpent.textContent = String(state.initialResources - state.resources);
     dom.debugSeed.textContent = mapTagText(state.map.seed);
+    const size = state.map.size;
+    dom.debugSize.textContent = `${size} × ${size}`;
+    dom.stageSize.textContent = `${size} × ${size}`;
+    dom.board.setAttribute("aria-label", t("board.aria", { size }));
     dom.debugConfig.textContent = `${state.config.x.toFixed(2)} / ${state.config.n}`;
     dom.debugInitialLen.textContent = String(state.initialPathLength);
     dom.debugRouteLen.textContent = String(state.route.path.length);
@@ -759,11 +793,13 @@
 
     const roomCellKeys = new Set();
     for (const room of state.rooms) {
-      for (const cell of Core.getRoomCells(room)) roomCellKeys.add(Core.keyOf(cell.x, cell.y));
+      for (const cell of Core.getRoomCells(room)) {
+        roomCellKeys.add(Core.keyOf(cell.x, cell.y, size));
+      }
     }
     let hitCells = 0;
     for (const cell of state.route.path) {
-      if (roomCellKeys.has(Core.keyOf(cell.x, cell.y))) hitCells += 1;
+      if (roomCellKeys.has(Core.keyOf(cell.x, cell.y, size))) hitCells += 1;
     }
     dom.debugHitCells.textContent = String(hitCells);
 
@@ -898,10 +934,11 @@
     const width = dom.board.clientWidth;
     const height = dom.board.clientHeight;
     if (!width || !height) return;
+    const size = state.map.size;
 
-    const centerX = ((room.x + bbox.width / 2) / SIZE) * width;
-    const topEdge = (room.y / SIZE) * height;
-    const bottomEdge = ((room.y + bbox.height) / SIZE) * height;
+    const centerX = ((room.x + bbox.width / 2) / size) * width;
+    const topEdge = (room.y / size) * height;
+    const bottomEdge = ((room.y + bbox.height) / size) * height;
     const inspectorWidth = dom.inspector.offsetWidth || 234;
     const inspectorHeight = dom.inspector.offsetHeight || 150;
 
@@ -1248,14 +1285,15 @@
     const opts = options || {};
     dom.previewLayer.replaceChildren();
     if (!preview || !preview.cells.length) return;
+    const size = state.map.size;
 
     const inBounds = preview.cells.filter(
-      (cell) => cell.x >= 0 && cell.x < SIZE && cell.y >= 0 && cell.y < SIZE,
+      (cell) => cell.x >= 0 && cell.x < size && cell.y >= 0 && cell.y < size,
     );
     if (!inBounds.length) return;
 
-    let minX = SIZE;
-    let minY = SIZE;
+    let minX = size;
+    let minY = size;
     let maxX = -1;
     let maxY = -1;
     for (const cell of inBounds) {
@@ -1268,10 +1306,10 @@
     for (const cell of inBounds) {
       const tile = document.createElement("div");
       tile.className = `preview-cell${preview.valid ? "" : " invalid"}`;
-      tile.style.left = `calc(${(cell.x / SIZE) * 100}% + 2px)`;
-      tile.style.top = `calc(${(cell.y / SIZE) * 100}% + 2px)`;
-      tile.style.width = `calc(${100 / SIZE}% - 4px)`;
-      tile.style.height = `calc(${100 / SIZE}% - 4px)`;
+      tile.style.left = `calc(${(cell.x / size) * 100}% + 2px)`;
+      tile.style.top = `calc(${(cell.y / size) * 100}% + 2px)`;
+      tile.style.width = `calc(${100 / size}% - 4px)`;
+      tile.style.height = `calc(${100 / size}% - 4px)`;
       dom.previewLayer.appendChild(tile);
     }
 
@@ -1281,8 +1319,8 @@
       cost.textContent = preview.valid
         ? `${t("tray.cost")} ${preview.cost}`
         : preview.reason || t("reason.cannotBuild");
-      cost.style.left = `${(((minX + maxX + 1) / 2) / SIZE) * 100}%`;
-      cost.style.top = `${((minY / SIZE) * 100) - 1.5}%`;
+      cost.style.left = `${(((minX + maxX + 1) / 2) / size) * 100}%`;
+      cost.style.top = `${((minY / size) * 100) - 1.5}%`;
       dom.previewLayer.appendChild(cost);
     }
   }
@@ -1292,10 +1330,13 @@
       dom.dragMarker.hidden = true;
       return;
     }
+    const size = state.map.size;
     dom.dragMarker.hidden = false;
     dom.dragMarker.classList.toggle("valid", !!valid);
-    dom.dragMarker.style.left = `${(cell.x / SIZE) * 100}%`;
-    dom.dragMarker.style.top = `${(cell.y / SIZE) * 100}%`;
+    dom.dragMarker.style.left = `${(cell.x / size) * 100}%`;
+    dom.dragMarker.style.top = `${(cell.y / size) * 100}%`;
+    dom.dragMarker.style.width = `${100 / size}%`;
+    dom.dragMarker.style.height = `${100 / size}%`;
   }
 
   function hideDragMarker() {
@@ -1341,6 +1382,7 @@
   function cellFromClient(clientX, clientY) {
     const rect = dom.board.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return null;
+    const size = boardSize();
     if (
       clientX < rect.left ||
       clientX > rect.right ||
@@ -1349,9 +1391,9 @@
     ) {
       return null;
     }
-    const x = Math.floor(((clientX - rect.left) / rect.width) * SIZE);
-    const y = Math.floor(((clientY - rect.top) / rect.height) * SIZE);
-    if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) return null;
+    const x = Math.floor(((clientX - rect.left) / rect.width) * size);
+    const y = Math.floor(((clientY - rect.top) / rect.height) * size);
+    if (x < 0 || x >= size || y < 0 || y >= size) return null;
     return { x, y };
   }
 
@@ -1371,13 +1413,14 @@
     const px = ((clientX - rect.left) / rect.width) * 1000;
     const py = ((clientY - rect.top) / rect.height) * 1000;
     const path = state.route.path;
+    const unit = 1000 / state.map.size;
     let best = { distance: Infinity, index: -1 };
 
     for (let i = 0; i < path.length - 1; i += 1) {
-      const ax = (path[i].x + 0.5) * 100;
-      const ay = (path[i].y + 0.5) * 100;
-      const bx = (path[i + 1].x + 0.5) * 100;
-      const by = (path[i + 1].y + 0.5) * 100;
+      const ax = (path[i].x + 0.5) * unit;
+      const ay = (path[i].y + 0.5) * unit;
+      const bx = (path[i + 1].x + 0.5) * unit;
+      const by = (path[i + 1].y + 0.5) * unit;
       const vx = bx - ax;
       const vy = by - ay;
       const lengthSq = vx * vx + vy * vy || 1;
@@ -2254,6 +2297,7 @@
       config: { ...state.config },
       map: state.map
         ? {
+            size: state.map.size,
             start: { ...state.map.start },
             end: { ...state.map.end },
             initialPathLength: state.map.initialPath.length,
@@ -2299,6 +2343,11 @@
 
     dom.xInput.addEventListener("input", refreshSettingsNote);
     dom.nInput.addEventListener("input", refreshSettingsNote);
+    dom.sizeInput.addEventListener("input", () => {
+      const settings = readSettings();
+      dom.sizeValue.textContent = `${settings.size} × ${settings.size}`;
+      refreshSettingsNote();
+    });
     dom.xInput.addEventListener("blur", () => {
       const settings = readSettings();
       dom.xInput.value = settings.x.toFixed(2);

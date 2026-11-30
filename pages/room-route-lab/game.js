@@ -10,6 +10,8 @@
   "use strict";
 
   const SIZE = 10;
+  const MIN_SIZE = 4;
+  const MAX_SIZE = 12;
   const COST_PER_CELL = 2;
   const SCORE_PER_CELL = 10;
 
@@ -141,12 +143,18 @@
     [-1, 0],
   ];
 
-  function keyOf(x, y) {
-    return y * SIZE + x;
+  function normalizeSize(size) {
+    const parsed = Number.isFinite(size) ? Math.round(size) : SIZE;
+    return clamp(parsed, MIN_SIZE, MAX_SIZE);
   }
 
-  function inBounds(x, y) {
-    return x >= 0 && x < SIZE && y >= 0 && y < SIZE;
+  function keyOf(x, y, size) {
+    return y * (size || SIZE) + x;
+  }
+
+  function inBounds(x, y, size) {
+    const boardSize = size || SIZE;
+    return x >= 0 && x < boardSize && y >= 0 && y < boardSize;
   }
 
   function clamp(value, lo, hi) {
@@ -250,17 +258,21 @@
     return ROOM_TYPES.slice(0, count);
   }
 
-  function makeGrid(open) {
-    return Array.from({ length: SIZE }, () => Array.from({ length: SIZE }, () => open));
+  function makeGrid(size, open) {
+    const boardSize = normalizeSize(size);
+    return Array.from({ length: boardSize }, () =>
+      Array.from({ length: boardSize }, () => open),
+    );
   }
 
   function bfsPath(cells, start, end, blocked) {
     if (!start || !end) return null;
-    if (!inBounds(start.x, start.y) || !inBounds(end.x, end.y)) return null;
+    const size = cells.length;
+    if (!inBounds(start.x, start.y, size) || !inBounds(end.x, end.y, size)) return null;
     if (!cells[start.y][start.x] || !cells[end.y][end.x]) return null;
 
-    const startKey = keyOf(start.x, start.y);
-    const endKey = keyOf(end.x, end.y);
+    const startKey = keyOf(start.x, start.y, size);
+    const endKey = keyOf(end.x, end.y, size);
     if (startKey === endKey) return [{ x: start.x, y: start.y }];
     if (blocked && blocked.has(endKey)) return null;
 
@@ -272,15 +284,15 @@
     while (head < queue.length) {
       const currentKey = queue[head];
       head += 1;
-      const cx = currentKey % SIZE;
-      const cy = Math.floor(currentKey / SIZE);
+      const cx = currentKey % size;
+      const cy = Math.floor(currentKey / size);
       if (currentKey === endKey) break;
 
       for (const [dx, dy] of DIRS) {
         const nx = cx + dx;
         const ny = cy + dy;
-        if (!inBounds(nx, ny) || !cells[ny][nx]) continue;
-        const nextKey = keyOf(nx, ny);
+        if (!inBounds(nx, ny, size) || !cells[ny][nx]) continue;
+        const nextKey = keyOf(nx, ny, size);
         if (visited.has(nextKey)) continue;
         if (blocked && blocked.has(nextKey)) continue;
         visited.add(nextKey);
@@ -294,7 +306,7 @@
     const path = [];
     let cursor = endKey;
     while (cursor !== startKey) {
-      path.push({ x: cursor % SIZE, y: Math.floor(cursor / SIZE) });
+      path.push({ x: cursor % size, y: Math.floor(cursor / size) });
       cursor = prev.get(cursor);
       if (cursor === undefined) return null;
     }
@@ -347,24 +359,25 @@
     const fullPath = [];
     const legs = [];
     const reserved = new Set();
+    const size = map.size;
 
     for (let i = 1; i < cleaned.length; i += 1) {
       const from = cleaned[i - 1];
       const to = cleaned[i];
-      if (!inBounds(to.x, to.y) || !map.cells[to.y][to.x]) return null;
+      if (!inBounds(to.x, to.y, size) || !map.cells[to.y][to.x]) return null;
 
-      const targetKey = keyOf(to.x, to.y);
+      const targetKey = keyOf(to.x, to.y, size);
       if (used.has(targetKey) && i > 0) return null;
 
       reserved.clear();
       for (let j = i + 1; j < cleaned.length; j += 1) {
-        reserved.add(keyOf(cleaned[j].x, cleaned[j].y));
+        reserved.add(keyOf(cleaned[j].x, cleaned[j].y, size));
       }
       reserved.delete(targetKey);
 
       const blocked = new Set(used);
       for (const reservedKey of reserved) blocked.add(reservedKey);
-      blocked.delete(keyOf(from.x, from.y));
+      blocked.delete(keyOf(from.x, from.y, size));
 
       const leg = bfsPath(map.cells, from, to, blocked);
       if (!leg) return null;
@@ -375,7 +388,7 @@
       const legEndIndex = fullPath.length - 1;
 
       for (const cell of leg) {
-        const cellKey = keyOf(cell.x, cell.y);
+        const cellKey = keyOf(cell.x, cell.y, size);
         if (used.has(cellKey) && !(cell.x === from.x && cell.y === from.y && i > 1)) {
           return null;
         }
@@ -395,13 +408,14 @@
     // A defensive duplicate check: the route is guaranteed simple.
     const seen = new Set();
     for (const cell of fullPath) {
-      const cellKey = keyOf(cell.x, cell.y);
+      const cellKey = keyOf(cell.x, cell.y, size);
       if (seen.has(cellKey)) return null;
       seen.add(cellKey);
     }
 
     return {
       anchors: cleaned,
+      size,
       path: fullPath,
       legs,
       corners: getCorners(fullPath),
@@ -409,17 +423,18 @@
   }
 
   function carveGuaranteedPath(cells, start, end, rng) {
+    const size = cells.length;
     let y = start.y;
     cells[0][y] = true;
 
-    for (let x = 0; x < SIZE - 1; x += 1) {
+    for (let x = 0; x < size - 1; x += 1) {
       if (rng() < 0.58) {
         let attempts = 0;
         let dir = rng() < 0.5 ? -1 : 1;
         const steps = 1 + (rng() < 0.24 ? 1 : 0);
         for (let s = 0; s < steps; s += 1) {
           let ny = y + dir;
-          if (ny < 0 || ny >= SIZE) {
+          if (ny < 0 || ny >= size) {
             dir *= -1;
             ny = y + dir;
           }
@@ -436,29 +451,30 @@
 
     while (y !== end.y) {
       y += Math.sign(end.y - y);
-      cells[SIZE - 1][y] = true;
+      cells[size - 1][y] = true;
     }
-    cells[SIZE - 1][end.y] = true;
+    cells[size - 1][end.y] = true;
   }
 
   function reachableFrom(cells, start) {
+    const size = cells.length;
     const reachable = new Set();
     if (!start || !cells[start.y] || !cells[start.y][start.x]) return reachable;
 
-    const queue = [keyOf(start.x, start.y)];
+    const queue = [keyOf(start.x, start.y, size)];
     let head = 0;
     reachable.add(queue[0]);
 
     while (head < queue.length) {
       const current = queue[head];
       head += 1;
-      const x = current % SIZE;
-      const y = Math.floor(current / SIZE);
+      const x = current % size;
+      const y = Math.floor(current / size);
       for (const [dx, dy] of DIRS) {
         const nx = x + dx;
         const ny = y + dy;
-        if (!inBounds(nx, ny) || !cells[ny][nx]) continue;
-        const next = keyOf(nx, ny);
+        if (!inBounds(nx, ny, size) || !cells[ny][nx]) continue;
+        const next = keyOf(nx, ny, size);
         if (reachable.has(next)) continue;
         reachable.add(next);
         queue.push(next);
@@ -473,14 +489,15 @@
    * impossible to reach with any route, so they become blocked cells.
    */
   function pruneDisconnectedCells(cells, start) {
+    const size = cells.length;
     const reachable = reachableFrom(cells, start);
     let openCount = 0;
     let removed = 0;
 
-    for (let y = 0; y < SIZE; y += 1) {
-      for (let x = 0; x < SIZE; x += 1) {
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
         if (!cells[y][x]) continue;
-        if (reachable.has(keyOf(x, y))) {
+        if (reachable.has(keyOf(x, y, size))) {
           openCount += 1;
         } else {
           cells[y][x] = false;
@@ -496,16 +513,18 @@
     const opts = typeof options === "number" ? { seed: options } : options || {};
     const seed = Number.isFinite(opts.seed) ? opts.seed >>> 0 : randomSeed();
     const rng = opts.rng || mulberry32(seed);
+    const size = normalizeSize(opts.size);
+    const targetOpen = Math.max(size + 2, Math.round(size * size * 0.48));
 
     let best = null;
     for (let attempt = 0; attempt < 80; attempt += 1) {
-      const start = { x: 0, y: randInt(rng, 0, SIZE - 1) };
-      const end = { x: SIZE - 1, y: randInt(rng, 0, SIZE - 1) };
+      const start = { x: 0, y: randInt(rng, 0, size - 1) };
+      const end = { x: size - 1, y: randInt(rng, 0, size - 1) };
       const density = 0.17 + rng() * 0.09;
-      const cells = makeGrid(true);
+      const cells = makeGrid(size, true);
 
-      for (let y = 0; y < SIZE; y += 1) {
-        for (let x = 0; x < SIZE; x += 1) {
+      for (let y = 0; y < size; y += 1) {
+        for (let x = 0; x < size; x += 1) {
           cells[y][x] = rng() >= density;
         }
       }
@@ -523,7 +542,7 @@
       const openCount = pruned.openCount;
 
       const candidate = {
-        size: SIZE,
+        size,
         seed,
         density,
         cells,
@@ -535,26 +554,26 @@
       };
 
       if (!best || openCount > best.openCount) best = candidate;
-      if (openCount >= 48 && shortestPath.length >= 10) {
+      if (openCount >= targetOpen && shortestPath.length >= size) {
         return candidate;
       }
     }
 
     // Extremely defensive fallback: an open room with a guaranteed corridor.
-    const start = { x: 0, y: 4 };
-    const end = { x: SIZE - 1, y: 5 };
-    const cells = makeGrid(true);
+    const start = { x: 0, y: Math.floor(size / 2) };
+    const end = { x: size - 1, y: Math.min(size - 1, start.y + 1) };
+    const cells = makeGrid(size, true);
     const seedRng = mulberry32(seed);
     carveGuaranteedPath(cells, start, end, seedRng);
     return {
-      size: SIZE,
+      size,
       seed,
       density: 0,
       cells,
       start,
       end,
       initialPath: bfsPath(cells, start, end),
-      openCount: SIZE * SIZE,
+      openCount: size * size,
       prunedCells: 0,
     };
   }
@@ -569,8 +588,9 @@
     }
 
     const cells = getRoomCells(room);
+    const size = map.size;
     for (const cell of cells) {
-      if (!inBounds(cell.x, cell.y)) {
+      if (!inBounds(cell.x, cell.y, size)) {
         return { ok: false, reason: "Room goes outside the board", reasonKey: "outOfBounds", cells };
       }
       if (!map.cells[cell.y][cell.x]) {
@@ -611,7 +631,8 @@
 
   function scoreRoute(route, rooms) {
     if (!route) return { score: 0, hitRoomIds: [], roomPoints: {}, hitCellCount: 0 };
-    const routeCells = new Set(route.path.map((cell) => keyOf(cell.x, cell.y)));
+    const size = route.size || SIZE;
+    const routeCells = new Set(route.path.map((cell) => keyOf(cell.x, cell.y, size)));
     const hitRoomIds = [];
     const roomPoints = {};
     let score = 0;
@@ -619,7 +640,7 @@
     for (const room of rooms) {
       let hit = false;
       for (const cell of getRoomCells(room)) {
-        if (routeCells.has(keyOf(cell.x, cell.y))) {
+        if (routeCells.has(keyOf(cell.x, cell.y, size))) {
           hit = true;
           break;
         }
@@ -641,7 +662,8 @@
   }
 
   function routeCellsSet(route) {
-    return new Set((route ? route.path : []).map((cell) => keyOf(cell.x, cell.y)));
+    const size = route && route.size ? route.size : SIZE;
+    return new Set((route ? route.path : []).map((cell) => keyOf(cell.x, cell.y, size)));
   }
 
   function snapshotMap(map) {
@@ -658,6 +680,9 @@
 
   return {
     SIZE,
+    MIN_SIZE,
+    MAX_SIZE,
+    normalizeSize,
     COST_PER_CELL,
     SCORE_PER_CELL,
     ROOM_TYPES,

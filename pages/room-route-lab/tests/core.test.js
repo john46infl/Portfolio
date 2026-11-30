@@ -20,13 +20,13 @@ function room(id, typeId, x, y, rot = 0, flip = false) {
   return { id, typeId, x, y, rot, flip };
 }
 
-function assertSimpleRoute(route) {
+function assertSimpleRoute(route, size = 10) {
   assert.ok(route, "route should not be null");
   const seen = new Set();
   for (let i = 0; i < route.path.length; i += 1) {
     const cell = route.path[i];
-    assert.ok(cell.x >= 0 && cell.x < 10 && cell.y >= 0 && cell.y < 10, "cell in bounds");
-    const k = C.keyOf(cell.x, cell.y);
+    assert.ok(cell.x >= 0 && cell.x < size && cell.y >= 0 && cell.y < size, "cell in bounds");
+    const k = C.keyOf(cell.x, cell.y, size);
     assert.ok(!seen.has(k), `cell ${cell.x},${cell.y} reused`);
     seen.add(k);
     if (i > 0) {
@@ -35,9 +35,8 @@ function assertSimpleRoute(route) {
       assert.equal(distance, 1, "route must be 4-directional");
     }
   }
-  assert.deepEqual(route.path[0], { x: 0, y: route.path[0].y });
   assert.equal(route.path[0].x, 0);
-  assert.equal(route.path[route.path.length - 1].x, 9);
+  assert.equal(route.path[route.path.length - 1].x, size - 1);
 }
 
 test("room catalogue has unique ids, colours, and 1..9 types available", () => {
@@ -92,6 +91,52 @@ test("generated maps always have a valid shortest start-end path", () => {
     }
     assert.equal(reachable.size, map.openCount);
   }
+});
+
+test("maps support every board size from 4x4 through 12x12", () => {
+  for (let size = C.MIN_SIZE; size <= C.MAX_SIZE; size += 1) {
+    for (let seed = 1; seed <= 10; seed += 1) {
+      const map = C.generateMap({ seed: seed * 97 + size, size });
+      assert.equal(map.size, size);
+      assert.equal(map.cells.length, size);
+      assert.ok(map.cells.every((row) => row.length === size));
+      assert.equal(map.start.x, 0);
+      assert.equal(map.end.x, size - 1);
+      assert.ok(map.initialPath.length >= size);
+      assert.ok(map.openCount >= size + 2);
+      const route = C.computeRoute(map, [map.start, map.end]);
+      assert.ok(route);
+      assert.equal(route.size, size);
+      assert.equal(route.path.length, map.initialPath.length);
+      assertSimpleRoute(route, size);
+
+      const reachable = C.reachableFrom(map.cells, map.start);
+      assert.equal(reachable.size, map.openCount);
+    }
+  }
+  assert.equal(C.generateMap({ seed: 5, size: 2 }).size, C.MIN_SIZE);
+  assert.equal(C.generateMap({ seed: 5, size: 50 }).size, C.MAX_SIZE);
+});
+
+test("4x4 placement rejects rooms that cross the new boundary", () => {
+  const map = C.generateMap({ seed: 404, size: 4 });
+  const outside = room(1, "double", 3, 0);
+  const check = C.validateRoomPlacement(map, [], outside);
+  assert.equal(check.ok, false);
+  assert.equal(check.reasonKey, "outOfBounds");
+});
+
+test("route scoring uses the map size carried by the route", () => {
+  const room12 = room(1, "double", 11, 0);
+  const route = {
+    size: 12,
+    path: [
+      { x: 11, y: 0 },
+      { x: 10, y: 0 },
+    ],
+  };
+  const result = C.scoreRoute(route, [room12]);
+  assert.equal(result.score, 20);
 });
 
 test("initial route is the shortest available route", () => {

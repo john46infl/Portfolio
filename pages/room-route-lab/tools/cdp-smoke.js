@@ -230,6 +230,11 @@ async function main() {
     assert(initial.score === 0 && initial.rooms.length === 0, "initial score and rooms are empty");
     assert(initial.route[0].x === 0 && initial.route[initial.route.length - 1].x === 9, "route starts left and ends right");
     assert(initial.language === "en", "English is the default language");
+    assert(initial.config.size === 10 && initial.map.size === 10, "default board size is 10x10");
+    assert(
+      (await evaluate("document.querySelectorAll('#cellLayer .cell').length")) === 100,
+      "10x10 board renders 100 cells",
+    );
 
     const connectivity = await evaluate(`(() => {
       const api = window.__roomRoute;
@@ -735,6 +740,81 @@ async function main() {
     }))()`);
     assert(restored.cards === 6 && restored.marked === 0, "affordable cards lose the red state");
     assert(restored.resources > 0, "restored settings provide resources");
+
+    // Map-size module: 4x4 and 12x12.
+    await evaluate(`(() => {
+      const input = document.getElementById("sizeInput");
+      input.value = "4";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      document.getElementById("applySettingsBtn").click();
+    })()`);
+    await sleep(260);
+    const size4 = await evaluate(`(() => {
+      const snap = window.__roomRoute.snapshot();
+      return {
+        snap,
+        cells: document.querySelectorAll("#cellLayer .cell").length,
+        sizeReadout: document.getElementById("sizeValue").textContent.trim(),
+        stageSize: document.getElementById("stageSize").textContent.trim(),
+        debugSize: document.getElementById("debugSize").textContent.trim(),
+        lastX: snap.route[snap.route.length - 1].x,
+        expectedResources: Math.round(snap.initialPathLength * 2),
+      };
+    })()`);
+    assert(size4.snap.config.size === 4 && size4.snap.map.size === 4, "4x4 size applies to state");
+    assert(size4.cells === 16, "4x4 board renders 16 cells");
+    assert(size4.snap.initialPathLength >= 4, "4x4 map has a valid route");
+    assert(size4.lastX === 3, "4x4 route ends at the right edge");
+    assert(size4.sizeReadout === "4 × 4", "size readout shows 4 × 4");
+    assert(size4.stageSize === "4 × 4" && size4.debugSize === "4 × 4", "stage and debug show 4x4");
+    assert(size4.snap.resources === size4.expectedResources, "4x4 resources use the new route length");
+    await evaluate("document.getElementById('toastHost').replaceChildren()");
+    const size4Shot = await cdp.send("Page.captureScreenshot", { format: "png" });
+    fs.writeFileSync(path.join(SHOT_DIR, "size-4.png"), Buffer.from(size4Shot.data, "base64"));
+
+    await evaluate(`(() => {
+      const input = document.getElementById("sizeInput");
+      input.value = "12";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      document.getElementById("applySettingsBtn").click();
+    })()`);
+    await sleep(320);
+    const size12 = await evaluate(`(() => {
+      const snap = window.__roomRoute.snapshot();
+      return {
+        snap,
+        cells: document.querySelectorAll("#cellLayer .cell").length,
+        sizeReadout: document.getElementById("sizeValue").textContent.trim(),
+        stageSize: document.getElementById("stageSize").textContent.trim(),
+        debugSize: document.getElementById("debugSize").textContent.trim(),
+        lastX: snap.route[snap.route.length - 1].x,
+      };
+    })()`);
+    assert(size12.snap.config.size === 12 && size12.snap.map.size === 12, "12x12 size applies to state");
+    assert(size12.cells === 144, "12x12 board renders 144 cells");
+    assert(size12.snap.initialPathLength >= 12, "12x12 map has a valid route");
+    assert(size12.lastX === 11, "12x12 route ends at the right edge");
+    assert(size12.sizeReadout === "12 × 12", "size readout shows 12 × 12");
+    assert(size12.stageSize === "12 × 12" && size12.debugSize === "12 × 12", "stage and debug show 12x12");
+    await evaluate("document.getElementById('toastHost').replaceChildren()");
+    const size12Shot = await cdp.send("Page.captureScreenshot", { format: "png" });
+    fs.writeFileSync(path.join(SHOT_DIR, "size-12.png"), Buffer.from(size12Shot.data, "base64"));
+
+    // Restore the default 10x10 before the remaining responsive screenshots.
+    await evaluate(`(() => {
+      const input = document.getElementById("sizeInput");
+      input.value = "10";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      document.getElementById("applySettingsBtn").click();
+    })()`);
+    await sleep(260);
+    const restoredSize = await evaluate(`(() => ({
+      size: window.__roomRoute.snapshot().map.size,
+      cells: document.querySelectorAll("#cellLayer .cell").length,
+      sizeReadout: document.getElementById("sizeValue").textContent.trim(),
+    }))()`);
+    assert(restoredSize.size === 10 && restoredSize.cells === 100, "10x10 size restores");
+    assert(restoredSize.sizeReadout === "10 × 10", "size readout restores 10 × 10");
 
     await evaluate("window.__roomRoute.openHelp()");
     await sleep(160);
