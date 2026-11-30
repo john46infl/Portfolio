@@ -28,14 +28,14 @@
             <span class="action-icon" aria-hidden="true">↺</span>
             <span class="action-copy">
               <strong data-i18n="actions.reset.title">Reset Round</strong>
-              <small data-i18n="actions.reset.desc">Keep this map, clear the rooms</small>
+              <small data-i18n="actions.reset.desc">Clear rooms, keep the map</small>
             </span>
           </button>
           <button class="action-btn" id="newMapBtn" type="button">
             <span class="action-icon" aria-hidden="true">✦</span>
             <span class="action-copy">
               <strong data-i18n="actions.new.title">New Random Map</strong>
-              <small data-i18n="actions.new.desc">Reroll paths, Outpost and HQ</small>
+              <small data-i18n="actions.new.desc">Reroll map and endpoints</small>
             </span>
           </button>
         </section>
@@ -142,7 +142,7 @@
             </div>
           </div>
           <div class="board-caption">
-            <p class="board-hint" id="boardHint" data-i18n="board.initialHint">Drag a room from the right, or click one and then click the board. Rooms must fit entirely on path cells.</p>
+            <p class="board-hint" id="boardHint" data-i18n="board.initialHint">Drag or click a room from the library; it must fit fully on path cells.</p>
             <div class="legend" aria-label="Legend" data-i18n-aria-label="aria.legend">
               <span><i class="legend-path"></i><b data-i18n="legend.path">Path</b></span>
               <span><i class="legend-block"></i><b data-i18n="legend.blocked">Blocked</b></span>
@@ -196,7 +196,7 @@
         <div class="modal-body">
           <section>
             <h3><span>01</span><span data-i18n="help.map.title">Map &amp; initial route</span></h3>
-            <p data-i18n-html="help.map.body">A 10×10 grid of path and blocked cells. The <strong>Outpost</strong> is fixed in the left column; <strong>HQ</strong> is fixed in the right column. Neither can be moved, and neither can hold rooms. At the start, the system generates a shortest 4-directional route between them. The route never cuts diagonally, leaves the grid, or reuses a cell.</p>
+            <p data-i18n-html="help.map.body">A 10×10 grid of path and blocked cells. The <strong>Outpost</strong> is fixed in the left column; <strong>HQ</strong> is fixed in the right column. Neither can be moved, and neither can hold rooms. At the start, the system generates a shortest 4-directional route between them. The route never cuts diagonally, leaves the grid, or reuses a cell. Any path island disconnected from the Outpost is converted into a blocked cell.</p>
           </section>
           <section>
             <h3><span>02</span><span data-i18n="help.rooms.title">Building rooms</span></h3>

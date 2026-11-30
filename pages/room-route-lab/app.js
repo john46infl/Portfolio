@@ -663,7 +663,10 @@
         <div class="room-card-head">
           <div class="room-name">
             <h3>${escapeHtml(name)}</h3>
-            <span>${escapeHtml(type.footprint)}</span>
+            <span class="room-footprint">${escapeHtml(type.footprint)}</span>
+            <span class="room-warning" title="${escapeHtml(
+              t("tray.unaffordable"),
+            )}" aria-hidden="true">!</span>
           </div>
           <div class="card-tools">
             <button class="card-tool" type="button" data-tool="rotate" aria-label="${escapeHtml(
@@ -726,7 +729,16 @@
     for (const card of cards) {
       const type = Core.getType(card.dataset.typeId);
       if (!type) continue;
-      card.classList.toggle("unaffordable", state.resources < Core.roomCostOf(type.id));
+      const cost = Core.roomCostOf(type.id);
+      const unaffordable = state.resources < cost;
+      card.classList.toggle("unaffordable", unaffordable);
+      card.title =
+        t("tray.cardTitle", {
+          name: typeName(type),
+          footprint: type.footprint,
+          cost,
+          points: type.cells.length * Core.SCORE_PER_CELL,
+        }) + (unaffordable ? ` · ${t("tray.unaffordable")}` : "");
     }
   }
 

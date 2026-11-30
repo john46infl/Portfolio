@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const { spawn, execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -230,6 +230,19 @@ async function main() {
     assert(initial.score === 0 && initial.rooms.length === 0, "initial score and rooms are empty");
     assert(initial.route[0].x === 0 && initial.route[initial.route.length - 1].x === 9, "route starts left and ends right");
     assert(initial.language === "en", "English is the default language");
+
+    const connectivity = await evaluate(`(() => {
+      const api = window.__roomRoute;
+      const snap = api.snapshot();
+      const reachable = api.core.reachableFrom(snap.map.cells, snap.map.start);
+      let open = 0;
+      for (const row of snap.map.cells) for (const cell of row) if (cell) open += 1;
+      return { open, reachable: reachable.size };
+    })()`);
+    assert(
+      connectivity.open === connectivity.reachable,
+      "no disconnected path cells remain on the generated map",
+    );
 
     const englishCopy = await evaluate(`(() => ({
       lang: document.documentElement.lang,
@@ -669,6 +682,60 @@ async function main() {
     assert(afterNewMap.seed !== beforeNewMap, "new map button generates a different seed");
     assert(afterNewMap.rooms.length === 0, "new map has no rooms");
 
+    // Zero resources must mark every room card as unaffordable with a red frame.
+    await evaluate(`(() => {
+      const x = document.getElementById("xInput");
+      const n = document.getElementById("nInput");
+      x.value = "0";
+      n.value = "6";
+      x.dispatchEvent(new Event("input", { bubbles: true }));
+      n.dispatchEvent(new Event("input", { bubbles: true }));
+      document.getElementById("applySettingsBtn").click();
+    })()`);
+    await sleep(220);
+    const unaffordable = await evaluate(`(() => {
+      const cards = [...document.querySelectorAll(".room-card")];
+      return {
+        cards: cards.length,
+        allMarked: cards.every((card) => card.classList.contains("unaffordable")),
+        warningsVisible: cards.every((card) => getComputedStyle(card.querySelector(".room-warning")).display !== "none"),
+        borderColor: getComputedStyle(cards[0]).borderTopColor,
+        resources: window.__roomRoute.snapshot().resources,
+      };
+    })()`);
+    assert(unaffordable.resources === 0, "x=0 produces zero starting resources");
+    assert(unaffordable.cards === 6 && unaffordable.allMarked, "all unaffordable room cards receive the red state");
+    assert(unaffordable.warningsVisible, "unaffordable room cards show a warning marker");
+    assert(
+      unaffordable.borderColor === "rgba(239, 130, 148, 0.78)",
+      "unaffordable room card uses the red border",
+    );
+    await evaluate("document.getElementById('toastHost').replaceChildren()");
+    const unaffordableShot = await cdp.send("Page.captureScreenshot", { format: "png" });
+    fs.writeFileSync(
+      path.join(SHOT_DIR, "unaffordable.png"),
+      Buffer.from(unaffordableShot.data, "base64"),
+    );
+
+    // Restore the default test settings before responsive captures.
+    await evaluate(`(() => {
+      const x = document.getElementById("xInput");
+      const n = document.getElementById("nInput");
+      x.value = "2.00";
+      n.value = "6";
+      x.dispatchEvent(new Event("input", { bubbles: true }));
+      n.dispatchEvent(new Event("input", { bubbles: true }));
+      document.getElementById("applySettingsBtn").click();
+    })()`);
+    await sleep(220);
+    const restored = await evaluate(`(() => ({
+      cards: document.querySelectorAll(".room-card").length,
+      marked: document.querySelectorAll(".room-card.unaffordable").length,
+      resources: window.__roomRoute.snapshot().resources,
+    }))()`);
+    assert(restored.cards === 6 && restored.marked === 0, "affordable cards lose the red state");
+    assert(restored.resources > 0, "restored settings provide resources");
+
     await evaluate("window.__roomRoute.openHelp()");
     await sleep(160);
     const helpShot = await cdp.send("Page.captureScreenshot", { format: "png" });
@@ -693,6 +760,17 @@ async function main() {
       mobile: false,
     });
     await sleep(450);
+    const tabletMetrics = await evaluate(`({
+      innerWidth: window.innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      boardWidth: document.getElementById("board").getBoundingClientRect().width,
+    })`);
+    assert(tabletMetrics.innerWidth === 1024, "tablet emulation uses a 1024px viewport");
+    assert(
+      tabletMetrics.scrollWidth <= tabletMetrics.innerWidth + 1,
+      "1024px layout has no horizontal overflow",
+    );
+    assert(tabletMetrics.boardWidth <= 680, "1024px board uses the stacked size");
     const shot1024 = await cdp.send("Page.captureScreenshot", { format: "png" });
     fs.writeFileSync(path.join(SHOT_DIR, "responsive-1024.png"), Buffer.from(shot1024.data, "base64"));
 

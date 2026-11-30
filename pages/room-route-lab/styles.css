@@ -516,7 +516,7 @@ input:focus-visible {
 }
 
 .debug-log:empty::before {
-  content: "ç­‰å¾…æ“ä½œâ€¦";
+  content: "Waiting for actions…";
   color: #48596b;
   font-family: var(--font-mono);
   font-size: 8.5px;
@@ -930,20 +930,18 @@ input:focus-visible {
 }
 
 .endpoint-tag span {
-  overflow: hidden;
-  max-width: 100%;
-  padding: 1px 3px;
+  max-width: none;
+  padding: 1.5px 4px;
   border: 1px solid rgba(91, 214, 189, 0.42);
   border-radius: 3px;
   color: #bff9eb;
   background: rgba(7, 14, 20, 0.86);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   font-family: var(--font-mono);
-  font-size: clamp(6px, 0.55vw, 8px);
+  font-size: clamp(7px, 0.6vw, 9px);
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.35;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -1544,8 +1542,52 @@ kbd {
   opacity: 0.42;
 }
 
+.room-card.unaffordable {
+  border-color: rgba(239, 130, 148, 0.78);
+  border-left-color: var(--rose);
+  background:
+    linear-gradient(110deg, rgba(239, 130, 148, 0.14), transparent 62%),
+    linear-gradient(180deg, rgba(32, 22, 32, 0.96), rgba(18, 13, 22, 0.96));
+  box-shadow:
+    0 0 0 1.5px rgba(239, 130, 148, 0.28),
+    inset 0 0 26px rgba(239, 130, 148, 0.08);
+}
+
+.room-card.unaffordable .room-name h3 {
+  color: #ffd2da;
+}
+
+.room-card.unaffordable .room-name .room-footprint {
+  color: #b07884;
+}
+
 .room-card.unaffordable .room-cost {
-  color: #e58f98;
+  color: #ff9eac;
+}
+
+.room-card.unaffordable .shape-preview {
+  border-color: rgba(239, 130, 148, 0.2);
+  filter: saturate(0.7);
+}
+
+.room-name .room-warning {
+  display: none;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgba(239, 130, 148, 0.7);
+  border-radius: 50%;
+  color: #ffc4ce;
+  background: rgba(239, 130, 148, 0.16);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.room-card.unaffordable .room-warning {
+  display: grid;
 }
 
 .room-card-head {
@@ -1780,7 +1822,7 @@ kbd {
 .modal {
   display: flex;
   width: min(710px, 100%);
-  max-height: min(90dvh, 860px);
+  max-height: min(96dvh, 900px);
   flex-direction: column;
   overflow: hidden;
   border: 1px solid #33475d;
@@ -1990,6 +2032,288 @@ kbd {
   }
 }
 
+/* ---------- Readability type scale ---------- */
+
+.eyebrow {
+  font-size: 10px;
+}
+
+.brand-copy h1 {
+  font-size: 24px;
+}
+
+.panel-heading h2 {
+  font-size: 11.5px;
+}
+
+.panel-index {
+  font-size: 10px;
+}
+
+.action-icon {
+  font-size: 20px;
+}
+
+.action-copy strong {
+  font-size: 14px;
+}
+
+.action-copy small {
+  font-size: 10.5px;
+}
+
+.field-label {
+  font-size: 12px;
+}
+
+.field input {
+  font-size: 17px;
+}
+
+.field-note {
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.text-btn {
+  font-size: 11.5px;
+}
+
+.language-label {
+  font-size: 12px;
+}
+
+.lang-btn {
+  font-size: 10.5px;
+}
+
+.live-indicator {
+  font-size: 9px;
+}
+
+.debug-grid dt {
+  font-size: 11px;
+}
+
+.debug-grid dd {
+  font-size: 11.5px;
+}
+
+.debug-grid .debug-score-row dd {
+  font-size: 14px;
+}
+
+.debug-formula {
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.debug-log-line {
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.debug-log:empty::before {
+  font-size: 10px;
+}
+
+.mini-btn {
+  font-size: 10.5px;
+}
+
+.stage-title h2 {
+  font-size: clamp(26px, 2.3vw, 34px);
+}
+
+.map-tag {
+  font-size: 10px;
+}
+
+.stat-label {
+  font-size: 10.5px;
+}
+
+.stat-label em {
+  font-size: 9px;
+}
+
+.stat-value {
+  font-size: 32px;
+}
+
+.board-hint {
+  font-size: 12px;
+}
+
+.legend {
+  font-size: 10px;
+}
+
+.key-hints {
+  font-size: 10px;
+}
+
+kbd {
+  font-size: 9px;
+}
+
+.build-stamp {
+  font-size: 8px;
+}
+
+.tray-head h2 {
+  font-size: 24px;
+}
+
+.tray-count {
+  font-size: 10px;
+}
+
+.tray-note {
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.room-name h3 {
+  font-size: 13px;
+}
+
+.room-name span {
+  font-size: 9px;
+}
+
+.room-stat-line {
+  font-size: 9.5px;
+}
+
+.tray-footer > div {
+  font-size: 10px;
+}
+
+.tray-footer strong {
+  font-size: 10.5px;
+}
+
+.tray-footer p {
+  font-size: 9.5px;
+}
+
+.inspector-title strong {
+  font-size: 14px;
+}
+
+.inspector-title span {
+  font-size: 9.5px;
+}
+
+.inspector-state {
+  font-size: 11px;
+}
+
+.inspector-action .act-label {
+  font-size: 9.5px;
+}
+
+.inspector-hint {
+  font-size: 9px;
+}
+
+.toast {
+  font-size: 12px;
+}
+
+.modal-head h2 {
+  font-size: 28px;
+}
+
+.modal-body h3 {
+  font-size: 14px;
+}
+
+.modal-body p {
+  font-size: 12px;
+  line-height: 1.72;
+}
+
+.shortcut-table {
+  font-size: 10.5px;
+}
+
+.modal-foot > span {
+  font-size: 10px;
+}
+
+.primary-btn {
+  font-size: 11px;
+}
+
+.cell-mark i {
+  width: clamp(20px, 2vw, 25px);
+  height: clamp(20px, 2vw, 25px);
+  font-size: clamp(11px, 1vw, 13px);
+}
+
+.endpoint-tag span {
+  font-size: clamp(7px, 0.6vw, 9px);
+  padding: 1.5px 4px;
+}
+
+.room-label {
+  font-size: clamp(11px, 1.35vw, 17px);
+}
+
+.room-points {
+  font-size: clamp(8px, 0.75vw, 9.5px);
+}
+
+.preview-cost {
+  font-size: 9.5px;
+}
+
+@media (max-height: 950px) {
+  .debug-grid > div {
+    min-height: 17px;
+    padding: 1.5px 0;
+  }
+
+  .rail {
+    gap: 9px;
+  }
+
+  .panel {
+    padding: 11px;
+  }
+
+  .panel-heading {
+    margin-bottom: 8px;
+  }
+
+  .debug-formula {
+    margin-top: 5px;
+    padding: 5px 7px;
+  }
+
+  .debug-actions {
+    margin-top: 6px;
+  }
+
+  .field-note {
+    margin: 5px 0;
+    line-height: 1.4;
+  }
+
+  .tray-note {
+    font-size: 10px;
+  }
+}
+
+@media (max-height: 820px) {
+  .debug-log,
+  .debug-formula {
+    display: none;
+  }
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1250px) {
@@ -2022,7 +2346,7 @@ kbd {
   }
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 1120px) {
   body {
     height: auto;
     overflow: auto;
@@ -2052,7 +2376,7 @@ kbd {
   }
 
   .board {
-    width: min(100%, 720px);
+    width: min(100%, 680px, calc(100dvh - 150px));
   }
 
   .stage-head {

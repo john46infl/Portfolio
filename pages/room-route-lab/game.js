@@ -1,4 +1,4 @@
-﻿/* Room Route Lab â€” pure game rules.
+/* Room Route Lab — pure game rules.
  * No DOM dependencies. Loaded as a classic script in the browser and via
  * require() in the Node test suite.
  */
@@ -254,14 +254,6 @@
     return Array.from({ length: SIZE }, () => Array.from({ length: SIZE }, () => open));
   }
 
-  function countOpen(cells) {
-    let count = 0;
-    for (let y = 0; y < SIZE; y += 1) {
-      for (let x = 0; x < SIZE; x += 1) if (cells[y][x]) count += 1;
-    }
-    return count;
-  }
-
   function bfsPath(cells, start, end, blocked) {
     if (!start || !end) return null;
     if (!inBounds(start.x, start.y) || !inBounds(end.x, end.y)) return null;
@@ -449,6 +441,57 @@
     cells[SIZE - 1][end.y] = true;
   }
 
+  function reachableFrom(cells, start) {
+    const reachable = new Set();
+    if (!start || !cells[start.y] || !cells[start.y][start.x]) return reachable;
+
+    const queue = [keyOf(start.x, start.y)];
+    let head = 0;
+    reachable.add(queue[0]);
+
+    while (head < queue.length) {
+      const current = queue[head];
+      head += 1;
+      const x = current % SIZE;
+      const y = Math.floor(current / SIZE);
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (!inBounds(nx, ny) || !cells[ny][nx]) continue;
+        const next = keyOf(nx, ny);
+        if (reachable.has(next)) continue;
+        reachable.add(next);
+        queue.push(next);
+      }
+    }
+
+    return reachable;
+  }
+
+  /**
+   * Only keep path cells connected to the start. Isolated open islands are
+   * impossible to reach with any route, so they become blocked cells.
+   */
+  function pruneDisconnectedCells(cells, start) {
+    const reachable = reachableFrom(cells, start);
+    let openCount = 0;
+    let removed = 0;
+
+    for (let y = 0; y < SIZE; y += 1) {
+      for (let x = 0; x < SIZE; x += 1) {
+        if (!cells[y][x]) continue;
+        if (reachable.has(keyOf(x, y))) {
+          openCount += 1;
+        } else {
+          cells[y][x] = false;
+          removed += 1;
+        }
+      }
+    }
+
+    return { openCount, removed };
+  }
+
   function generateMap(options) {
     const opts = typeof options === "number" ? { seed: options } : options || {};
     const seed = Number.isFinite(opts.seed) ? opts.seed >>> 0 : randomSeed();
@@ -458,7 +501,7 @@
     for (let attempt = 0; attempt < 80; attempt += 1) {
       const start = { x: 0, y: randInt(rng, 0, SIZE - 1) };
       const end = { x: SIZE - 1, y: randInt(rng, 0, SIZE - 1) };
-      const density = 0.19 + rng() * 0.09;
+      const density = 0.17 + rng() * 0.09;
       const cells = makeGrid(true);
 
       for (let y = 0; y < SIZE; y += 1) {
@@ -474,8 +517,10 @@
       cells[end.y][end.x] = true;
 
       const shortestPath = bfsPath(cells, start, end);
-      const openCount = countOpen(cells);
       if (!shortestPath) continue;
+
+      const pruned = pruneDisconnectedCells(cells, start);
+      const openCount = pruned.openCount;
 
       const candidate = {
         size: SIZE,
@@ -486,10 +531,11 @@
         end,
         initialPath: shortestPath,
         openCount,
+        prunedCells: pruned.removed,
       };
 
       if (!best || openCount > best.openCount) best = candidate;
-      if (openCount >= 52 && shortestPath.length >= 10) {
+      if (openCount >= 48 && shortestPath.length >= 10) {
         return candidate;
       }
     }
@@ -509,22 +555,39 @@
       end,
       initialPath: bfsPath(cells, start, end),
       openCount: SIZE * SIZE,
+      prunedCells: 0,
     };
   }
 
   function validateRoomPlacement(map, rooms, room, ignoreRoomId) {
-    if (!map || !room) return { ok: false, reason: "æˆ¿é—´æ•°æ®ç¼ºå¤±", cells: [] };
+    if (!map || !room) {
+      return { ok: false, reason: "Room data is missing", reasonKey: "missingData", cells: [] };
+    }
     const type = getType(room.typeId);
-    if (!type) return { ok: false, reason: "æœªçŸ¥æˆ¿é—´ç±»åž‹", cells: [] };
+    if (!type) {
+      return { ok: false, reason: "Unknown room type", reasonKey: "unknownType", cells: [] };
+    }
 
     const cells = getRoomCells(room);
     for (const cell of cells) {
-      if (!inBounds(cell.x, cell.y)) return { ok: false, reason: "æˆ¿é—´è¶…å‡ºè¾¹ç•Œ", cells };
+      if (!inBounds(cell.x, cell.y)) {
+        return { ok: false, reason: "Room goes outside the board", reasonKey: "outOfBounds", cells };
+      }
       if (!map.cells[cell.y][cell.x]) {
-        return { ok: false, reason: "æˆ¿é—´å¿…é¡»å…¨éƒ¨è½åœ¨é€šè·¯æ ¼ä¸Š", cells };
+        return {
+          ok: false,
+          reason: "Every part of the room must be on path cells",
+          reasonKey: "notOnPath",
+          cells,
+        };
       }
       if (sameCell(cell, map.start) || sameCell(cell, map.end)) {
-        return { ok: false, reason: "èµ·ç‚¹å’Œç»ˆç‚¹ä¸èƒ½å»ºé€ æˆ¿é—´", cells };
+        return {
+          ok: false,
+          reason: "Outpost and HQ cannot hold rooms",
+          reasonKey: "endpoint",
+          cells,
+        };
       }
     }
 
@@ -533,7 +596,12 @@
       const otherCells = getRoomCells(other);
       for (const cell of cells) {
         if (otherCells.some((entry) => sameCell(entry, cell))) {
-          return { ok: false, reason: "æˆ¿é—´ä¸èƒ½é‡å ", cells };
+          return {
+            ok: false,
+            reason: "Rooms cannot overlap",
+            reasonKey: "overlap",
+            cells,
+          };
         }
       }
     }
@@ -611,6 +679,7 @@
     roomScoreOf,
     availableTypes,
     bfsPath,
+    reachableFrom,
     computeRoute,
     getCorners,
     generateMap,

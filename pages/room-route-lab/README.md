@@ -4,6 +4,8 @@ A playable 10×10 room-building and route-editing prototype. Build rooms on path
 
 English is the default language. An **EN / 中文** switch sits in the **Options** panel and translates the whole interface without resetting the map.
 
+The UI uses an enlarged type scale for readability, with compact spacing at shorter viewport heights.
+
 ![Initial board](screenshots/initial.png)
 
 ## Quick Start
@@ -31,6 +33,7 @@ room-route-lab/
 - The **Outpost** is a fixed random cell in the left column; **HQ** is a fixed random cell in the right column.
 - Neither endpoint can be moved or used by a room.
 - Map generation carves a guaranteed corridor, so a connection from Outpost to HQ always exists.
+- After generation, any path cell that is not connected to the Outpost's path network is converted into a blocked cell. There are no unreachable path islands left on the board.
 - The initial route is a shortest 4-directional BFS path. It never cuts diagonally, leaves the grid, or reuses a cell.
 
 ### Rooms and resources
@@ -41,6 +44,7 @@ room-route-lab/
 - Drag a room into the board, or click a room then click the board.
 - `R` rotates and `F` flips before placing, or use the buttons on the card.
 - A room must fit entirely on path cells, cannot overlap another room, and cannot cover the Outpost or HQ.
+- Room cards you cannot currently afford get a full red frame, a warning marker, and a red cost. They remain interactive so you can still preview their placement, but building them shows the resource requirement.
 - Room count is unlimited, subject only to resources.
 - Click a built room to open its menu: Rotate, Flip, Move, Delete.
 - Rotate, flip, and move are free. Delete refunds the full build cost.
@@ -142,21 +146,27 @@ The browser test uses headless Edge to exercise:
 
 - Default English UI and EN → 中文 → EN switching
 - Outpost / HQ labels
+- No disconnected path islands
 - Dragging a room from the library
 - Click-to-arm then click-to-place
 - Dragging the route through a room
 - Opening the room inspector
 - Rotate, flip, move, and delete
 - Resource deduction and refunds
+- Red unaffordable room-card state at zero resources
 - Applying `x` / `n`
 - New random map generation
 - 390 / 1024 / 1366 / 1440 px layouts
 
 It regenerates the images in `screenshots/`. `EDGE` and `APP_URL` in [tools/cdp-smoke.js](tools/cdp-smoke.js) are absolute paths for this workspace; adjust them if the folder moves.
 
+Current coverage: 13 rules tests and 81 browser assertions.
+
 ## Screenshots
 
 ![Route edited through a room](screenshots/play.png)
+
+![Unaffordable room cards](screenshots/unaffordable.png)
 
 ![Room menu](screenshots/inspector.png)
 
@@ -168,7 +178,7 @@ It regenerates the images in `screenshots/`. `EDGE` and `APP_URL` in [tools/cdp-
 
 - Starting resources count both endpoints and use `Math.round`. Change `initialResources()` in [game.js](game.js) if you want flooring instead.
 - Room cost and score are fixed at 2 resources and 10 points per cell. They are constants at the top of [game.js](game.js) for quick tuning.
-- The generator guarantees one route, but does not guarantee every path cell belongs to the same connected region. Rooms may be placed on isolated path cells and never be reachable by the route.
+- The generator removes path cells that are disconnected from the Outpost before returning a map. Every remaining path cell is reachable from the Outpost, although dead-end branches still cannot be used as a through-route without repeating a cell.
 - Rooms placed on the initial route score immediately, matching the rule that any room touched by the current route scores.
 - There is no undo, per-node route deletion, or save system. Reset Round restores the route and rooms; New Random Map rerolls the Outpost and HQ.
 - The room library count `n` selects the first `n` entries from a fixed nine-type catalogue. It does not limit copies of a type.

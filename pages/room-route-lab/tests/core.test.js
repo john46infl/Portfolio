@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 
 const assert = require("node:assert/strict");
 const C = require("../game.js");
@@ -78,6 +78,19 @@ test("generated maps always have a valid shortest start-end path", () => {
     assert.ok(route);
     assert.equal(route.path.length, map.initialPath.length);
     assertSimpleRoute(route);
+
+    // No disconnected path islands may remain after generation.
+    const reachable = C.reachableFrom(map.cells, map.start);
+    for (let y = 0; y < 10; y += 1) {
+      for (let x = 0; x < 10; x += 1) {
+        if (!map.cells[y][x]) continue;
+        assert.ok(
+          reachable.has(C.keyOf(x, y)),
+          `seed ${seed}: open island at ${x},${y} must be pruned`,
+        );
+      }
+    }
+    assert.equal(reachable.size, map.openCount);
   }
 });
 
@@ -145,7 +158,7 @@ test("rooms must be fully on path cells and clear of start/end", () => {
   const startRoom = room(1, "double", map.start.x, map.start.y);
   const startCheck = C.validateRoomPlacement(map, [], startRoom);
   assert.equal(startCheck.ok, false);
-  assert.match(startCheck.reason, /èµ·ç‚¹|é€šè·¯/);
+  assert.equal(startCheck.reasonKey, "endpoint");
 
   let obstacle = null;
   for (let y = 0; y < 10 && !obstacle; y += 1) {
@@ -170,7 +183,7 @@ test("room overlap is rejected but self-ignore works", () => {
       const r2 = room(2, "double", x, y);
       if (C.validateRoomPlacement(map, [], r1).ok) {
         const overlap = C.validateRoomPlacement(map, [r1], r2);
-        if (!overlap.ok && /é‡å /.test(overlap.reason)) {
+        if (!overlap.ok && overlap.reasonKey === "overlap") {
           spot = { r1, r2 };
           break;
         }

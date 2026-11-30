@@ -20,9 +20,9 @@
       "live": "LIVE",
 
       "actions.reset.title": "Reset Round",
-      "actions.reset.desc": "Keep map, Outpost and HQ; clear rooms",
+      "actions.reset.desc": "Clear rooms, keep the map",
       "actions.new.title": "New Random Map",
-      "actions.new.desc": "Reroll paths, Outpost and HQ",
+      "actions.new.desc": "Reroll map and endpoints",
 
       "options.language": "Language",
       "options.languageAria": "Language selection",
@@ -85,13 +85,14 @@
       "tray.rotateAria": "Rotate {name}",
       "tray.flipAria": "Flip {name}",
       "tray.cardTitle": "{name} · {footprint} · cost {cost} · max {points}",
+      "tray.unaffordable": "Not enough resources",
       "tray.cells": "Cells",
       "tray.costShort": "Cost",
       "tray.max": "Max",
       "room.fallback": "room",
 
       "board.initialHint":
-        "Drag a room from the right, or click one and then click the board. Rooms must fit entirely on path cells.",
+        "Drag or click a room from the library; it must fit fully on path cells.",
       "key.rotate": "Rotate",
       "key.flip": "Flip",
       "key.move": "Move",
@@ -140,7 +141,7 @@
       "hint.armed": "Selected {name} · <strong>Click the board to place</strong> · R / F to adjust",
       "hint.selected": "Selected {name} · Drag the room to move · Open its menu for more",
       "hint.empty":
-        "Drag a room from the right, or click one and then click the board. Rooms must fit entirely on path cells.",
+        "Drag or click a room from the library; it must fit fully on path cells.",
       "hint.noHits": "Drag the golden route or a turn node to route it through rooms.",
       "hint.hits":
         "Rooms hit: <strong>{hits}</strong> · Route: <strong>{len}</strong> cells now / {initial} initially",
@@ -207,7 +208,7 @@
       "modal.done": "Start Testing",
       "help.map.title": "Map & initial route",
       "help.map.body":
-        "A 10×10 grid of path and blocked cells. The <strong>Outpost</strong> is fixed in the left column; <strong>HQ</strong> is fixed in the right column. Neither can be moved, and neither can hold rooms. At the start, the system generates a shortest 4-directional route between them. The route never cuts diagonally, leaves the grid, or reuses a cell.",
+        "A 10×10 grid of path and blocked cells. The <strong>Outpost</strong> is fixed in the left column; <strong>HQ</strong> is fixed in the right column. Neither can be moved, and neither can hold rooms. At the start, the system generates a shortest 4-directional route between them. The route never cuts diagonally, leaves the grid, or reuses a cell. Any path island disconnected from the Outpost is converted into a blocked cell.",
       "help.rooms.title": "Building rooms",
       "help.rooms.body1":
         "Drag a room from the right into the board, or click a room and then click the board. Every part of a room must sit on path cells, and rooms cannot overlap. The number of room types in the library is controlled by n (1–9). Press R to rotate or F to flip before placing.",
@@ -315,6 +316,7 @@
       "tray.rotateAria": "旋转 {name}",
       "tray.flipAria": "翻转 {name}",
       "tray.cardTitle": "{name} · {footprint} · 成本 {cost} · 满分 {points}",
+      "tray.unaffordable": "资源不足",
       "tray.cells": "格数",
       "tray.costShort": "成本",
       "tray.max": "满分",
@@ -432,7 +434,7 @@
       "modal.done": "开始实验",
       "help.map.title": "地图与初始路线",
       "help.map.body":
-        "10×10 棋盘由通路与障碍组成。<strong>Outpost</strong> 固定在最左列，<strong>HQ</strong> 固定在最右列；生成后不可移动，也不能建造房间。系统会自动生成一条四方向连接 Outpost 与 HQ 的最短路线；路线不会斜走、不会出界、不会重复经过同一格。",
+        "10×10 棋盘由通路与障碍组成。<strong>Outpost</strong> 固定在最左列，<strong>HQ</strong> 固定在最右列；生成后不可移动，也不能建造房间。系统会自动生成一条四方向连接 Outpost 与 HQ 的最短路线；路线不会斜走、不会出界、不会重复经过同一格。任何与 Outpost 不连通的通路小岛都会自动转为障碍。",
       "help.rooms.title": "建造房间",
       "help.rooms.body1":
         "从右侧房间库拖入棋盘，或单击选中后点击棋盘。房间所有格必须完整落在通路格上，且不能与其它房间重叠。房间库种类数由 n 控制，n 为 1–9 的整数。拖动前可按 R 旋转、F 翻转。",
